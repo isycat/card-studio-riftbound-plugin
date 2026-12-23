@@ -1,7 +1,9 @@
 name: Build
 
 # Builds the plugin for the desktop and the browser, and runs the tests, ktlint and detekt.
-# It uses no secret, so it's safe to run for pull requests from forks. publish.yml does the publishing.
+# The tests draw cards with the fonts, symbols and card designs that aren't in this repository (README). The secret
+# CARDSTUDIO_PACKS_URL is the address they're downloaded from. A pull request from a fork gets no secret, so it's built
+# and linted, but its tests are only compiled. publish.yml does the publishing.
 
 on:
   workflow_dispatch:
@@ -54,8 +56,33 @@ jobs:
       - name: Install what the window tests need
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1 libfontconfig1
 
+      - name: Get the fonts, symbols and card designs
+        id: basics
+        env:
+          PACKS_URL: ${{ secrets.CARDSTUDIO_PACKS_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PACKS_URL" ]; then
+            echo "::warning::The tests don't run: there is no CARDSTUDIO_PACKS_URL here"
+            exit 0
+          fi
+          sha256=$(sed -n 's/^sha256 //p' model/src/commonMain/resources/riftbound/basics.txt)
+          bundle=~/.cardstudio/basics/$sha256.bundle
+          mkdir -p ~/.cardstudio/basics
+          # Silent, because an error message can name the address.
+          if ! curl -sf --retry 3 -o "$bundle" "${PACKS_URL%/}/b/$sha256.bundle" || ! echo "$sha256  $bundle" | sha256sum -c --status; then
+            echo "::error::The bundle that basics.txt names can't be downloaded. Has deployPacks run?"
+            exit 1
+          fi
+          echo "here=true" >> "$GITHUB_OUTPUT"
+
       - name: Build, test and lint
+        if: steps.basics.outputs.here == 'true'
         run: xvfb-run -a ./gradlew build -Pbrowser --continue
+
+      - name: Build and lint
+        if: steps.basics.outputs.here != 'true'
+        run: ./gradlew build jvmTestClasses -Pbrowser --continue -x jvmTest
 
       - name: Keep the reports of a failed run
         if: failure()

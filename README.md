@@ -29,6 +29,9 @@ gradlew :plugin:jar   builds plugin/build/libs/riftbound.csplugin
 gradlew check         tests and lint
 ```
 
+GitHub Actions builds, tests and lints each push to dev or main and each pull request (`.github/workflows/build.yml`).
+The tests run where the secret `CARDSTUDIO_PACKS_URL` is set, so not for a pull request from a fork.
+
 ## Licence
 
 AGPL-3.0: see [LICENSE](LICENSE). It covers the code here, not the fonts, symbols or designs.
