@@ -109,41 +109,66 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
         card.info.rarity
     }
 
-    fun draw() {
+    /** Draws every part, with a [pause] after each. */
+    suspend fun draw(pause: suspend () -> Unit) {
         val nameStyle = s["name"]
         val nameSize = nameStyle?.let { fit(name, it, it.numOrNull("maxWidth")) } ?: 0f
         val nameWidth = nameStyle?.let { measure(name, it, nameSize) } ?: 0f
         val nameX = if (nameStyle?.str("align") == "center") (w - nameWidth) / 2 else (nameStyle?.num("x") ?: 0f) + battlefieldNameShift
         val row = typeRow()
+        pause()
         if (!card.misc.hideFrame) {
             backdrop()
+            pause()
             barTint()
+            pause()
             // The bar reaches past the name, or past a longer subtitle under it, as printed cards' bars do.
             domainBar(max(nameX + nameWidth, subtitleRight()))
+            pause()
             templateBackgrounds()
+            pause()
             domainCircles()
+            pause()
             if (row.underFrame) row.tag(this)
             typeLine(row.right)
+            pause()
             frame()
+            pause()
         }
         art(scene, images, ArtPlacement.ABOVE_FRAME)
+        pause()
         if (card.misc.hideFrame && row.underFrame) row.tag(this)
         row.items(this)
+        pause()
         typeIcon()
+        pause()
         if (nameStyle != null && name.isNotEmpty()) nameLine(nameStyle, nameSize, nameX)
         nameStyle?.let { nameSlot(it, nameWidth) }
+        pause()
         subtitle()
+        pause()
         energy()
+        pause()
         power()
+        pause()
         might()
+        pause()
         val flavor = flavorText()
+        pause()
         equipmentText(flavor != null)
+        pause()
         rules(flavor)
+        pause()
         flavor?.let { drawFlavor(it) }
+        pause()
         trashIndicator()
+        pause()
         setInfo()
+        pause()
         illustrator()
+        pause()
         rarityIcon()
+        pause()
         domainIcons()
     }
 

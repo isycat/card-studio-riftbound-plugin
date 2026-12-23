@@ -3,6 +3,7 @@ package com.isycat.cardstudio.riftbound.render
 import androidx.compose.ui.geometry.Size
 import com.isycat.cardstudio.kit.pictures.pictureName
 import com.isycat.cardstudio.kit.platform.currentYear
+import com.isycat.cardstudio.kit.platform.inOneGo
 import com.isycat.cardstudio.kit.platform.toRadians
 import com.isycat.cardstudio.riftbound.model.ArtLayer
 import com.isycat.cardstudio.riftbound.model.ArtPlacement
@@ -59,7 +60,10 @@ class CardRenderer(
     private val context = LayoutContext(icons, styles, textureScale, styles.domainColors, ::art)
 
     /** [card] laid out, with its pictures from [images] and the copyright's year [year]. */
-    fun scene(card: RbCard, images: ImageSource, year: Int = currentYear()): CardScene {
+    fun scene(card: RbCard, images: ImageSource, year: Int = currentYear()): CardScene =
+        inOneGo { pause -> laidOut(card, images, year, pause) }
+
+    private suspend fun laidOut(card: RbCard, images: ImageSource, year: Int, pause: suspend () -> Unit): CardScene {
         val landscape = card.design.type == CardType.BATTLEFIELD
         val w = if (landscape) LONG else SHORT
         val h = if (landscape) SHORT else LONG
@@ -68,16 +72,16 @@ class CardRenderer(
         val background = card.misc.background?.let(::parseColor) ?: Color.WHITE
         scene.add(CardElement.BACKGROUND, scene.full) { it.drawRect(scene.full, Paint().apply { color = background }) }
         art(scene, images, ArtPlacement.BEHIND_FRAME)
-        if (style != null) Layout(scene, style, images, year, context).draw() else scene.missing += "design"
+        if (style != null) Layout(scene, style, images, year, context).draw(pause) else scene.missing += "design"
         art(scene, images, ArtPlacement.ABOVE_TEXT)
         val corners = RRect.makeXYWH(0f, 0f, w, h, CORNER)
         val clip = if (card.misc.squareCorners) null else PathBuilder().addRRect(corners, PathDirection.CLOCKWISE, 0).detach()
         return CardScene(Size(w, h), scene.parts, clip, scene.missing.distinct(), scene.layerDefaults(), scene.slots)
     }
 
-    /** [scene], with the frame's textures made a piece at a time and a [pause] before each ([Textures.inPieces]). */
+    /** [scene], a piece at a time with a [pause] after each, the frame's textures too ([Textures.inPieces]). */
     suspend fun sceneInPieces(card: RbCard, images: ImageSource, pause: suspend () -> Unit): CardScene =
-        Textures.inPieces(pause) { scene(card, images) }
+        Textures.inPieces(pause) { between -> laidOut(card, images, currentYear(), between) }
 
     /**
      * What [card]'s design prints, by the names [Prints] gives them, so an editor offers only the fields that show:

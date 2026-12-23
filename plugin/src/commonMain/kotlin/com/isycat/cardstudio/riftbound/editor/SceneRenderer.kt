@@ -1,7 +1,7 @@
 package com.isycat.cardstudio.riftbound.editor
 
 import com.isycat.cardstudio.kit.platform.oneThread
-import com.isycat.cardstudio.kit.platform.pause
+import com.isycat.cardstudio.kit.platform.pauseWhenDue
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.render.CardRenderer
 import com.isycat.cardstudio.riftbound.render.CardScene
@@ -22,7 +22,7 @@ class SceneRenderer(icons: Icons, private val art: ArtStore) {
 
     /** Lays [card] out for [build], which comes next, pausing on the way. For the browser's one thread; nothing elsewhere. */
     suspend fun prepare(card: RbCard) {
-        if (oneThread) prepared = card to renderer.sceneInPieces(card, art, ::pause)
+        if (oneThread) prepared = card to renderer.sceneInPieces(card, art, pauseWhenDue())
     }
 
     /** [card] laid out and drawn. */

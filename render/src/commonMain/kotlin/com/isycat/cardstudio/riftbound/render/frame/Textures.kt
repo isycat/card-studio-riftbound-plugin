@@ -166,7 +166,7 @@ internal object Textures {
     /** A texture to make: [w] x [h] pixels, whose rows [fill] writes. */
     private class Texture(val key: String, val w: Int, val h: Int, val fill: (ByteArray, IntRange) -> Unit) {
         val info get() = ImageInfo(w, h, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
-        val bytes = ByteArray(w * h * 4)
+        val bytes by lazy { ByteArray(w * h * 4) }
     }
 
     // The textures asked for that aren't made yet, while [inPieces] finds them out; null otherwise.
@@ -190,14 +190,19 @@ internal object Textures {
 
     /**
      * What [draw] draws, with any textures it needs that aren't made yet made first, a piece at a time with a [pause]
-     * before each: in the browser, making them whole holds up the UI. [draw] is called again once they're made. Only for
-     * where the app has one thread.
+     * before each: in the browser, making them whole holds up the UI. [draw] is called again once they're made, and may
+     * pause itself, through what it's given. Only for where the app has one thread.
      */
-    suspend fun <T> inPieces(pause: suspend () -> Unit, draw: () -> T): T {
+    suspend fun <T> inPieces(pause: suspend () -> Unit, draw: suspend (pause: suspend () -> Unit) -> T): T {
         val missing = LinkedHashMap<String, Texture>()
         wanted = missing
         val drawn = try {
-            draw()
+            draw {
+                // What else is drawn meanwhile gets its textures.
+                wanted = null
+                pause()
+                wanted = missing
+            }
         } finally {
             wanted = null
         }
@@ -213,7 +218,7 @@ internal object Textures {
             locked(cache) { cache[texture.key] = image }
         }
         pause()
-        return draw()
+        return draw(pause)
     }
 
     private fun ByteArray.put(i: Int, c: Rgba, alpha: Int = (c.a * 255).roundToInt()) {

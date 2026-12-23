@@ -31,7 +31,7 @@ class RiftboundGenerator(newSession: (GeneratorHost) -> EditorSession = { Editor
 
     private suspend fun parse() {
         pause()
-        StyleLibrary.bundled
+        StyleLibrary.load(::pause)
         pause()
     }
 

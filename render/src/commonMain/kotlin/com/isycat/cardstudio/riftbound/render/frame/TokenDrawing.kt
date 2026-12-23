@@ -1,10 +1,10 @@
 package com.isycat.cardstudio.riftbound.render.frame
 
+import com.isycat.cardstudio.kit.pictures.alphaOf
 import com.isycat.cardstudio.riftbound.model.Domain
 import com.isycat.cardstudio.riftbound.model.Markup
 import com.isycat.cardstudio.riftbound.model.Symbols
 import com.isycat.cardstudio.riftbound.render.Icons
-import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Color
 import org.jetbrains.skia.FilterMipmap
 import org.jetbrains.skia.FilterMode
@@ -60,14 +60,14 @@ internal object TokenDrawing {
 
     // The box around every pixel of [image] that isn't clear.
     private fun coveredBox(image: Image): Rect? {
-        val bitmap = Bitmap.makeFromImage(image)
+        val alpha = alphaOf(image, 0, 0, image.width, image.height) ?: return null
         var left = image.width
         var top = image.height
         var right = -1
         var bottom = -1
         for (y in 0 until image.height) {
             for (x in 0 until image.width) {
-                if (Color.getA(bitmap.getColor(x, y)) == 0) continue
+                if (alpha[y * image.width + x].toInt() == 0) continue
                 if (x < left) left = x
                 if (x > right) right = x
                 if (y < top) top = y

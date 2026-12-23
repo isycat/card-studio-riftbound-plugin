@@ -18,6 +18,7 @@ import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.concurrent.Volatile
 
 /**
  * One piece of a frame's style: where a part of the card sits and how it's drawn (`name`: its position, font, size and
@@ -296,7 +297,22 @@ class StyleLibrary private constructor(
         private const val TYPE_TEXT_X = 78f
 
         /** The bundled designs, read once, with the domains' marks from the plugin's basics (the kit's Basics). */
-        val bundled: StyleLibrary by lazy { parse(text("riftbound/styles.json"), text("riftbound/icons/domain-marks.json")) }
+        val bundled: StyleLibrary by lazy { parse(designs ?: text(DESIGNS), text(MARKS)) }
+
+        // The text of [DESIGNS], when [load] has read it.
+        @Volatile
+        private var designs: String? = null
+
+        /** Reads the [bundled] designs in steps, with a [pause] between them, so their first use has none of it to do. */
+        suspend fun load(pause: suspend () -> Unit) {
+            designs = text(DESIGNS)
+            pause()
+            bundled
+            designs = null
+        }
+
+        private const val DESIGNS = "riftbound/styles.json"
+        private const val MARKS = "riftbound/icons/domain-marks.json"
 
         private fun text(path: String): String = checkNotNull(BundledFiles.read(path)) { "The plugin has no $path" }.decodeToString()
 
