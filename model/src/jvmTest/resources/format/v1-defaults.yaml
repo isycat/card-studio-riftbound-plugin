@@ -1,0 +1,106 @@
+version: 1
+design:
+  type: unit
+  domains:
+  - fury
+  champion: false
+  signature: false
+  equipment: false
+  tokenType: unit
+  look: null
+  frame: origins
+name: ""
+subtitle: ""
+energy: ""
+power: 0
+powerDomain: null
+might: ""
+tags: []
+rules: ""
+equipment: ""
+flavor: ""
+info:
+  set: ""
+  number: ""
+  rarity: common
+  language: EN
+  artist: ""
+  copyright: • ©[year]RGI
+art: []
+misc:
+  trashIndicator: false
+  rarityFlair: null
+  italicReminders: true
+  hideReminders: false
+  rulesSizeOffset: 0.0
+  equipmentSizeOffset: 0.0
+  hideFrame: false
+  squareCorners: false
+  background: null
+  backdrop: null
+  textStyles: {}
+layers: {}
+# A picture and a text style at their defaults:
+version: 1
+design:
+  type: unit
+  domains:
+  - fury
+  champion: false
+  signature: false
+  equipment: false
+  tokenType: unit
+  look: null
+  frame: origins
+name: ""
+subtitle: ""
+energy: ""
+power: 0
+powerDomain: null
+might: ""
+tags: []
+rules: ""
+equipment: ""
+flavor: ""
+info:
+  set: ""
+  number: ""
+  rarity: common
+  language: EN
+  artist: ""
+  copyright: • ©[year]RGI
+art:
+- source: a.png
+  placement: behind-frame
+  x: 0.0
+  y: 0.0
+  scale: 1.0
+  rotation: 0.0
+  mirrored: false
+  opacity: 1.0
+  hue: 0.0
+  saturation: 1.0
+  brightness: 1.0
+  contrast: 1.0
+  blur: 0.0
+  colorize: false
+  grayscale: false
+  layers: null
+  hidden: false
+misc:
+  trashIndicator: false
+  rarityFlair: null
+  italicReminders: true
+  hideReminders: false
+  rulesSizeOffset: 0.0
+  equipmentSizeOffset: 0.0
+  hideFrame: false
+  squareCorners: false
+  background: null
+  backdrop: null
+  textStyles:
+    name:
+      color: null
+      shadow: null
+      shadowColor: null
+layers: {}

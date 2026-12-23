@@ -1,0 +1,5 @@
+# The fonts, symbols and card designs this plugin draws with aren't in this repository. They're in one bundle, named by
+# its content, that cardSTUDIO's kit downloads once and keeps (kit-model's Basics). It holds every file under the
+# folders below. `gradlew unpackBasics` writes them into basics/ to edit; `gradlew packBasics` makes a new bundle of it.
+folder riftbound/
+sha256 a0e6424deacadb1360ac1450f94ea300ca0378a62fec04e8ea5043d4bcfedfca
