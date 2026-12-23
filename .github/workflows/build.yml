@@ -3,7 +3,8 @@ name: Build
 # Builds the plugin for the desktop and the browser, and runs the tests, ktlint and detekt.
 # The tests draw cards with the fonts, symbols and card designs that aren't in this repository (README). The secret
 # CARDSTUDIO_PACKS_URL is the address they're downloaded from. A pull request from a fork gets no secret, so it's built
-# and linted, but its tests are only compiled. publish.yml does the publishing.
+# and linted, but its tests are only compiled. No art packs are downloaded and no sample cards are rendered here.
+# publish.yml does the publishing.
 
 on:
   workflow_dispatch:
@@ -27,7 +28,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: card-studio-riftbound-plugin
