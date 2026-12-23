@@ -1,0 +1,64 @@
+name: Publish
+
+# Publishes the plugin's modules and its .csplugin to the private area of repo.isycat.com:
+#   - push to main           -> publishes 1.0.0-SNAPSHOT
+#   - push tag release-<ver> -> publishes <ver>
+#     (cardSTUDIO must have the same tag: the plugin is built against it)
+# It runs for no other branch and for no pull request, so the token is never given to code from outside. It runs no tests.
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'release-*'
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: card-studio-riftbound-plugin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: card-studio-riftbound-plugin
+          persist-credentials: false
+
+      # The plugin builds against cardSTUDIO, checked out beside it: main, or the same tag.
+      - uses: actions/checkout@v4
+        with:
+          repository: isycat/card-studio
+          ref: ${{ github.ref_name }}
+          path: card-studio
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish to repo.isycat.com/private
+        env:
+          ISYCAT_REPO_MASTER_TOKEN: ${{ secrets.ISYCAT_REPO_MASTER_TOKEN }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ISYCAT_REPO_MASTER_TOKEN" ]; then
+            echo "::error::ISYCAT_REPO_MASTER_TOKEN secret is not set"
+            exit 1
+          fi
+          if [ "$REF_TYPE" = "tag" ]; then VERSION="${REF_NAME#release-}"; else VERSION="1.0.0-SNAPSHOT"; fi
+          echo "Publishing $VERSION"
+          ./gradlew publishAllPublicationsToIsycatPrivateRepository "-Pversion=$VERSION" -Pbrowser --no-configuration-cache
