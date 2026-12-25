@@ -8,11 +8,15 @@ import com.isycat.cardstudio.riftbound.model.RbCard
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
 import kotlin.math.abs
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /** cards must print 63 x 88 mm, not 64.4 x 89.9. A battlefield prints 88 x 63, on its side. */
 class CardExportTest {
+    @BeforeTest
+    fun graphics() = useComposeGraphics()
+
     private val renderer = CardRenderer()
 
     private fun assertMm(expected: Double, px: Int, what: String) =

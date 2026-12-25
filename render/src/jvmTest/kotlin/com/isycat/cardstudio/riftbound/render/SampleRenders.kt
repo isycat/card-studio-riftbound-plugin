@@ -16,6 +16,7 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
 import org.junit.jupiter.api.Tag
 import java.io.File
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 /**
@@ -33,6 +34,9 @@ import kotlin.test.Test
  */
 @Tag("samples")
 class SampleRenders {
+    @BeforeTest
+    fun graphics() = useComposeGraphics()
+
     private val renderer = CardRenderer()
 
     @Test

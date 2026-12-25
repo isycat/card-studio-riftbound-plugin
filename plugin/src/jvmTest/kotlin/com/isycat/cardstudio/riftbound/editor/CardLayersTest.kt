@@ -6,13 +6,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toArgb
+import com.isycat.cardstudio.kit.dev.useComposeGraphics
 import com.isycat.cardstudio.riftbound.model.ArtLayer
 import com.isycat.cardstudio.riftbound.model.LayerTags
 import com.isycat.cardstudio.riftbound.model.RbCard
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CardLayersTest {
+    @BeforeTest
+    fun graphics() = useComposeGraphics()
+
     @Test
     fun `a card printed on its side is turned a quarter clockwise to stand upright`() {
         val wide = ImageBitmap(4, 2)
