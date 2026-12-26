@@ -3,30 +3,29 @@ package com.isycat.cardstudio.riftbound.ui
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.isycat.cardstudio.kit.ui.LocalLabelWidth
 import com.isycat.cardstudio.kit.ui.OnCardEdit
 import com.isycat.cardstudio.kit.ui.OnCardFields
 import com.isycat.cardstudio.kit.ui.PanelField
 import com.isycat.cardstudio.kit.ui.PickOption
+import com.isycat.cardstudio.kit.ui.Unlabelled
 import com.isycat.cardstudio.riftbound.model.CardType
 import com.isycat.cardstudio.riftbound.model.Rarity
-import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.plugin.EditorSession
 
 /**
  * What each of a card's text fields opens when it's clicked where it's printed: the row the Text panel uses for it, its
  * label left out (the editor's header names the field). Fields are named as the renderer's hit map names them.
  */
-internal class CardFieldEdits(private val session: EditorSession, private val card: RbCard) : OnCardFields {
+internal class CardFieldEdits(private val session: EditorSession) : OnCardFields {
     override fun edits(field: String): Boolean = field in FIELDS
 
     override fun of(field: String, onClose: () -> Unit): OnCardEdit? {
         if (!edits(field)) return null
         val editor = session.editor
+        val card = editor.card
         val design = card.design
         return when (field) {
             "name" -> text("Name", "name", card.name, symbols = false, placeholder = NAMES[design.type]) { v ->
@@ -114,12 +113,6 @@ internal class CardFieldEdits(private val session: EditorSession, private val ca
                 "info",
             )
     }
-}
-
-/** A row of the side panel shown on the card, where the editor's own header names the field, so its label is left out. */
-@Composable
-private fun Unlabelled(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalLabelWidth provides 0.dp) { content() }
 }
 
 private fun panel(label: String, width: Dp, hint: String? = LINES, content: @Composable ColumnScope.() -> Unit) =

@@ -1,6 +1,6 @@
 package com.isycat.cardstudio.riftbound
 
-import com.isycat.cardstudio.kit.dev.TextFieldTracking
+import com.isycat.cardstudio.kit.testing.TextFieldTracking
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

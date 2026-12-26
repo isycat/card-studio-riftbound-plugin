@@ -1,17 +1,13 @@
 package com.isycat.cardstudio.riftbound.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,11 +20,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.isycat.cardstudio.kit.ui.ControlHeight
 import com.isycat.cardstudio.kit.ui.FieldIconImage
-import com.isycat.cardstudio.kit.ui.Hover
-import com.isycat.cardstudio.kit.ui.PanelSection
 import com.isycat.cardstudio.kit.ui.PickOption
 import com.isycat.cardstudio.kit.ui.Picker
-import com.isycat.cardstudio.kit.ui.ReloadAllPicturesButton
 import com.isycat.cardstudio.kit.ui.SettingHint
 import com.isycat.cardstudio.kit.ui.SettingRow
 import com.isycat.cardstudio.kit.ui.SwitchSetting
@@ -41,22 +34,8 @@ import com.isycat.cardstudio.riftbound.model.Domain
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.model.TokenType
 import com.isycat.cardstudio.riftbound.plugin.EditorSession
-import com.isycat.compose.components.MiddleClickScroll
-import com.isycat.compose.components.ScrollHintColumn
-
-/** The left panel: the card's type and domains, then its artwork. Scrolls when the window is short. */
-@Composable
-fun DesignPanel(session: EditorSession, card: RbCard, modifier: Modifier = Modifier) {
-    val background = MaterialTheme.colorScheme.surface
-    ScrollHintColumn(modifier.background(background), fadeColor = background, middleClick = MiddleClickScroll.Drag) {
-        PanelSection(Sections.DESIGN, "Design", session.sections) { DesignSection(session, card) }
-        HorizontalDivider()
-        PanelSection(Sections.ART, "Artwork", session.sections, actions = {
-            if (card.art.isNotEmpty()) ReloadAllPicturesButton(session.actions)
-        }) { ArtSection(session, card) }
-        Spacer(Modifier.height(24.dp))
-    }
-}
+import com.isycat.compose.ditto.Ditto
+import com.isycat.compose.ditto.Tooltip
 
 /**
  * The card's type, which picks its frame, and what goes with it: a token's kind, the domains its frame is painted in,
@@ -64,7 +43,7 @@ fun DesignPanel(session: EditorSession, card: RbCard, modifier: Modifier = Modif
  * finish.
  */
 @Composable
-private fun DesignSection(session: EditorSession, card: RbCard) {
+internal fun DesignSection(session: EditorSession, card: RbCard) {
     val design = card.design
     fun set(property: String, change: (Design) -> Design) = session.editor.edit("design:$property") { it.copy(design = change(it.design)) }
     TypeRow(session, design)
@@ -147,12 +126,12 @@ internal fun DomainsRow(session: EditorSession, design: Design, onChange: (List<
 @Composable
 private fun DomainToggle(session: EditorSession, domain: Domain, on: Boolean, onClick: () -> Unit) {
     val icon = session.fieldIcons.icon("[${domain.slug}]")
-    Hover(domain.displayName) {
+    Tooltip(domain.displayName) {
         Box(
             Modifier
                 .size(30.dp)
                 .clip(CircleShape)
-                .border(2.dp, if (on) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                .border(2.dp, if (on) Ditto.colors.primary else Color.Transparent, CircleShape)
                 .clickable(role = Role.Checkbox, onClick = onClick)
                 .pointerHoverIcon(PointerIcon.Hand)
                 .selectsPart("icons:domains"),
