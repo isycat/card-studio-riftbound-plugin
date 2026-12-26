@@ -103,7 +103,7 @@ internal fun DomainsRow(session: EditorSession, design: Design, onChange: (List<
         Row(
             Modifier.weight(1f).height(ControlHeight).partArea("domains"),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Domain.entries.forEach { domain ->
                 DomainToggle(session, domain, domain in design.domains) {

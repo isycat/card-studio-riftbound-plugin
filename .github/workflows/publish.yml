@@ -1,6 +1,6 @@
 name: Publish
 
-# Publishes the plugin's modules and its .csplugin to the private area of repo.isycat.com:
+# Publishes the plugin's modules, for Windows, Linux, macOS and the browser, to the private area of repo.isycat.com:
 #   - push to main           -> publishes 1.0.0-SNAPSHOT
 #   - push tag release-<ver> -> publishes <ver>
 #     (cardSTUDIO must have the same tag: the plugin is built against it)
