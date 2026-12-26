@@ -27,7 +27,12 @@ class RiftboundCardsTest {
     @Test
     fun `a card prints on White then Color, then its own tags as they first appear`() {
         val card = TestCards.unit.withArt().let {
-            it.copy(layers = mapOf("name" to listOf("Foil", "Color")), art = it.art.map { a -> a.copy(layers = listOf("Spot", LayerTags.WHITE)) })
+            it.copy(
+                layers = mapOf("name" to listOf("Foil", "Color")),
+                art = it.art.map { a ->
+                    a.copy(layers = listOf("Spot", LayerTags.WHITE))
+                },
+            )
         }
         val printed = cards(card).single()
         assertEquals("Ink", printed.name)

@@ -86,10 +86,7 @@ class EditorTest {
         assertEquals(Misc(), it.editor.card.misc)
     }
 
-    private fun EditorWindow<*, *>.opensEach(
-        session: EditorSession,
-        vararg fields: String,
-    ) = fields.forEach {
+    private fun EditorWindow<*, *>.opensEach(session: EditorSession, vararg fields: String) = fields.forEach {
         clickOnCard(it)
         assertEquals(it, session.editor.onCard.field, "the field a click on $it opened")
         session.editor.onCard.close()

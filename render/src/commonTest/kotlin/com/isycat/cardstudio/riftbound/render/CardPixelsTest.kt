@@ -23,8 +23,7 @@ class CardPixelsTest {
         assertEquals(PIXELS, CARDS.mapValues { (_, card) -> hash(CardExport.draw(sceneOf(CardCodec.decode(card)), LONG_SIDE)) })
     }
 
-    private fun sceneOf(card: RbCard): CardScene =
-        CardRenderer().scene(card, { if (it == "art.png") picture else null }, YEAR)
+    private fun sceneOf(card: RbCard): CardScene = CardRenderer().scene(card, { if (it == "art.png") picture else null }, YEAR)
 
     /** A picture with every colour and a soft edge, so the artwork's placing, colour and blur settings all show. */
     private val picture: Image = run {
@@ -95,7 +94,7 @@ class CardPixelsTest {
                   y: -0.05
                   scale: 0.8
                   rotation: 12.0
-                """.trimIndent(),
+            """.trimIndent(),
             "signature gear" to """
                 version: 1
                 design:
@@ -125,7 +124,7 @@ class CardPixelsTest {
                   hue: 40.0
                   saturation: 1.4
                   blur: 6.0
-                """.trimIndent(),
+            """.trimIndent(),
         )
     }
 }

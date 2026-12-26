@@ -6,9 +6,6 @@ import com.isycat.cardstudio.riftbound.model.CardCodec
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.model.importers.CardImporters
 import com.isycat.cardstudio.riftbound.model.importers.OfficialGalleryImporter
-import java.io.File
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 import kotlinx.serialization.json.JsonObject
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.FilterMipmap
@@ -18,6 +15,9 @@ import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
 import org.junit.jupiter.api.Tag
+import java.io.File
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 /**
  * Draws sample cards to PNGs in `riftbound.samplesOut`, for checking renders by eye and against scans. Skipped when
