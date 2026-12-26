@@ -6,6 +6,9 @@ import com.isycat.cardstudio.riftbound.model.CardCodec
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.model.importers.CardImporters
 import com.isycat.cardstudio.riftbound.model.importers.OfficialGalleryImporter
+import java.io.File
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.serialization.json.JsonObject
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.FilterMipmap
@@ -15,9 +18,6 @@ import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.Surface
 import org.junit.jupiter.api.Tag
-import java.io.File
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 /**
  * Draws sample cards to PNGs in `riftbound.samplesOut`, for checking renders by eye and against scans. Skipped when
@@ -103,7 +103,7 @@ class SampleRenders {
     private fun draw(name: String, card: RbCard, out: File): Image {
         val t0 = System.nanoTime()
         val scene = renderer.scene(card, { src ->
-            CardCodec.fileFor(src, null)?.takeIf { it.isFile }?.let { Image.makeFromEncoded(it.readBytes()) }
+            CardCodec.fileFor(src, null)?.let { File(it.text) }?.takeIf { it.isFile }?.let { Image.makeFromEncoded(it.readBytes()) }
         }, YEAR)
         val t1 = System.nanoTime()
         val bitmap = CardExport.draw(scene, length = SAMPLE_HEIGHT)
@@ -115,7 +115,7 @@ class SampleRenders {
 
     // The card in [f], its web artwork swapped for the picture saved beside it.
     private fun cardOf(f: File): RbCard {
-        val card = if (f.extension == "json") CardImporters.import(f.readText()).card else CardCodec.read(f)
+        val card = if (f.extension == "json") CardImporters.import(f.readText()).card else CardCodec.decode(f.readText())
         val art = beside(f, "art") ?: return card
         return card.copy(art = card.art.map { if (CardCodec.isWeb(it.source)) it.copy(source = art.absolutePath) else it })
     }

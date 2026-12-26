@@ -1,12 +1,13 @@
 package com.isycat.cardstudio.riftbound.render.frame
 
-import com.isycat.cardstudio.kit.io.BundledFiles
 import com.isycat.cardstudio.kit.platform.locked
 import com.isycat.cardstudio.riftbound.model.CardType
 import com.isycat.cardstudio.riftbound.model.Domain
+import com.isycat.cardstudio.riftbound.model.RIFTBOUND_FILES
 import com.isycat.cardstudio.riftbound.model.Rarity
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.model.TokenType
+import kotlin.concurrent.Volatile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -18,7 +19,6 @@ import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlin.concurrent.Volatile
 
 /**
  * One piece of a frame's style: where a part of the card sits and how it's drawn (`name`: its position, font, size and
@@ -314,7 +314,7 @@ class StyleLibrary private constructor(
         private const val DESIGNS = "riftbound/styles.json"
         private const val MARKS = "riftbound/icons/domain-marks.json"
 
-        private fun text(path: String): String = checkNotNull(BundledFiles.read(path)) { "The plugin has no $path" }.decodeToString()
+        private fun text(path: String): String = checkNotNull(RIFTBOUND_FILES.read(path)) { "The plugin has no $path" }.decodeToString()
 
         /** The designs in [text], with the domains' [marks]: each one's outline as an SVG path, by the domain's name. */
         fun parse(text: String, marks: String = "{}"): StyleLibrary {

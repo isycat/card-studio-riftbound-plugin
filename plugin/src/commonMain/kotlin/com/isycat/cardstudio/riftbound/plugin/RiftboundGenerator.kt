@@ -5,9 +5,10 @@ import androidx.compose.runtime.Composable
 import com.isycat.cardstudio.generator.GeneratorHost
 import com.isycat.cardstudio.kit.editor.SessionGenerator
 import com.isycat.cardstudio.kit.platform.pause
-import com.isycat.cardstudio.kit.ui.WhenBundledFilesReady
+import com.isycat.cardstudio.kit.ui.WhenRIFTBOUND_FILESReady
 import com.isycat.cardstudio.riftbound.editor.EditorActions
 import com.isycat.cardstudio.riftbound.model.CardCodec
+import com.isycat.cardstudio.riftbound.model.RIFTBOUND_FILES
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.render.frame.StyleLibrary
 import com.isycat.cardstudio.riftbound.ui.CardEditorScreen
@@ -27,7 +28,7 @@ class RiftboundGenerator(newSession: (GeneratorHost) -> EditorSession = { Editor
 
     // The designs and fonts the editor starts with are the platform's to have ready first.
     @Composable
-    override fun WhenReady(content: @Composable () -> Unit) = WhenBundledFilesReady("riftbound/", ::parse, content)
+    override fun WhenReady(content: @Composable () -> Unit) = WhenRIFTBOUND_FILESReady("riftbound/", ::parse, content)
 
     private suspend fun parse() {
         pause()
