@@ -38,11 +38,25 @@ jobs:
           path: card-studio-riftbound-plugin
           persist-credentials: false
 
-      # The plugin builds against cardSTUDIO, checked out beside it: main for main, dev for everything else.
+      # The plugin builds against cardSTUDIO, checked out beside it: for a pull request, its branch of the same name where it
+      # has one, as a change to both is made on; else main for main, and dev for everything else.
+      - name: Find cardSTUDIO's branch
+        id: card-studio
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref }}
+          OTHERWISE: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+        run: |
+          if [ -n "$BRANCH" ] && git ls-remote --exit-code --heads https://github.com/isycat/card-studio "refs/heads/$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=$OTHERWISE" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
         with:
           repository: isycat/card-studio
-          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+          ref: ${{ steps.card-studio.outputs.ref }}
           path: card-studio
           submodules: recursive
           persist-credentials: false
