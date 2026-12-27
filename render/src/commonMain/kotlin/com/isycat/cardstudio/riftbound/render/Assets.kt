@@ -1,18 +1,15 @@
 package com.isycat.cardstudio.riftbound.render
 
-import com.isycat.cardstudio.kit.io.BundledFiles
-import com.isycat.cardstudio.kit.io.LocalFile
-import com.isycat.cardstudio.kit.io.canonicalPath
-import com.isycat.cardstudio.kit.io.isFile
-import com.isycat.cardstudio.kit.io.localFile
-import com.isycat.cardstudio.kit.io.readBytes
+import com.isycat.cardstudio.kit.io.fileInside
 import com.isycat.cardstudio.kit.platform.ConcurrentMap
 import com.isycat.cardstudio.kit.platform.getOrPut
 import com.isycat.cardstudio.kit.platform.locked
+import com.isycat.cardstudio.riftbound.model.RIFTBOUND_FILES
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.svg.SVGDOM
 import org.jetbrains.skia.svg.SVGLength
+import toolkit.files.FilePath
 import org.jetbrains.skia.Image as SkiaImage
 
 /**
@@ -20,7 +17,7 @@ import org.jetbrains.skia.Image as SkiaImage
  * rarity gems, the rainbow rune, the artist's brush and the trash markers. A folder put first ([roots]) can replace
  * any of them with a file under the same path.
  */
-class Icons(private val roots: List<LocalFile> = emptyList()) {
+class Icons(private val roots: List<FilePath> = emptyList()) {
     private class Loaded<T>(val value: T?)
 
     private val images = ConcurrentMap<String, Loaded<SkiaImage>>()
@@ -30,11 +27,7 @@ class Icons(private val roots: List<LocalFile> = emptyList()) {
     /** The bundled file at [path] (under `riftbound/`), or a replacement from a root folder. */
     fun read(path: String): ByteArray? {
         val clean = path.removePrefix("/")
-        roots.forEach { dir ->
-            val inside = canonicalPath(dir) ?: return@forEach
-            localFile(dir, clean)?.takeIf { it.isFile && canonicalPath(it)?.startsWith(inside) == true }?.let { return it.readBytes() }
-        }
-        return BundledFiles.read("riftbound/$clean")
+        return roots.firstNotNullOfOrNull { fileInside(it, clean) } ?: RIFTBOUND_FILES.read("riftbound/$clean")
     }
 
     fun image(path: String): SkiaImage? = images.getOrPut(path) {

@@ -1,12 +1,13 @@
 package com.isycat.cardstudio.riftbound.render
 
-import com.isycat.cardstudio.kit.io.BundledFiles
 import com.isycat.cardstudio.kit.platform.ConcurrentMap
 import com.isycat.cardstudio.kit.platform.getOrPut
 import com.isycat.cardstudio.kit.platform.locked
+import com.isycat.cardstudio.kit.platform.systemTypeface
 import com.isycat.cardstudio.kit.text.codePointCount
 import com.isycat.cardstudio.kit.text.codePointList
 import com.isycat.cardstudio.kit.text.codePointString
+import com.isycat.cardstudio.riftbound.model.RIFTBOUND_FILES
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.Font
@@ -55,12 +56,12 @@ object Fonts {
     /** The bundled face [key] (a family, or `family:italic`), or null when there isn't one. */
     fun typeface(key: String): Typeface? = typefaces.getOrPut(key) {
         val file = FILES[key] ?: return@getOrPut Loaded(null)
-        val bytes = BundledFiles.read("riftbound/fonts/$file")
+        val bytes = RIFTBOUND_FILES.read("riftbound/fonts/$file")
         Loaded(bytes?.let { runCatching { FontMgr.default.makeFromData(Data.makeFromBytes(it)) }.getOrNull() })
     }.typeface
 
     /** A plain sans for a font that isn't there. */
-    private val fallback: Typeface by lazy { fallbackTypeface() }
+    private val fallback: Typeface by lazy { systemTypeface("Arial", "Liberation Sans", "DejaVu Sans") }
 
     /**
      * [family] at [size] card units, in its own italic face when [italic] (slanted, when it has none), thickened when

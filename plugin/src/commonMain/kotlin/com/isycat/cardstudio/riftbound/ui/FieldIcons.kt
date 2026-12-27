@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddCircleOutline
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,7 +20,6 @@ import com.isycat.cardstudio.kit.platform.ConcurrentMap
 import com.isycat.cardstudio.kit.platform.getOrPut
 import com.isycat.cardstudio.kit.text.MarkupToken
 import com.isycat.cardstudio.kit.ui.FieldIcon
-import com.isycat.cardstudio.kit.ui.Hover
 import com.isycat.cardstudio.kit.ui.MenuGroup
 import com.isycat.cardstudio.kit.ui.MenuIcon
 import com.isycat.cardstudio.kit.ui.SymbolMenu
@@ -36,6 +32,8 @@ import com.isycat.cardstudio.riftbound.model.Keyword
 import com.isycat.cardstudio.riftbound.model.Keywords
 import com.isycat.cardstudio.riftbound.model.Symbols
 import com.isycat.cardstudio.riftbound.render.TokenPictures
+import com.isycat.compose.ditto.Ditto
+import com.isycat.compose.ditto.Tooltip
 
 /**
  * The pictures card text fields show in place of tokens: symbols and keyword badges drawn as the card prints them
@@ -54,7 +52,7 @@ class FieldIcons(private val pictures: TokenPictures) : TokenIcons {
     }.icon
 
     /** The menu of symbols and keywords a card text field's button offers, inserting the one picked. */
-    fun picker(): SymbolPicker = SymbolPicker("Symbols and keywords", Icons.Outlined.AddCircleOutline) { onPick ->
+    fun picker(): SymbolPicker = SymbolPicker("Symbols and keywords") { onPick ->
         SymbolMenu(MENU_WIDTH) {
             MenuGroup("Energy") { ENERGY.forEach { item(it, "$it energy", onPick) } }
             MenuGroup("Power") {
@@ -87,8 +85,8 @@ class FieldIcons(private val pictures: TokenPictures) : TokenIcons {
     private fun KeywordChip(keyword: Keyword, onPick: (String) -> Unit) {
         val token = "[${RulesSuggestions.badgeOf(keyword)}]"
         val icon = icon("[${keyword.name}]") ?: return
-        val tint = MaterialTheme.colorScheme.onSurface
-        Hover(keyword.reminder?.let { "$token ${it.replace("{n}", "1").replace("{cost}", "…")}" } ?: token) {
+        val tint = Ditto.colors.onSurface
+        Tooltip(keyword.reminder?.let { "$token ${it.replace("{n}", "1").replace("{cost}", "…")}" } ?: token) {
             Box(
                 Modifier
                     .clip(RoundedCornerShape(4.dp))

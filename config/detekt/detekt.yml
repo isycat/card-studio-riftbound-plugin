@@ -68,7 +68,7 @@ performance:
 naming:
   MatchingDeclarationName:
     # A multiplatform module names a platform's files after their declaration and the platform: Fonts.wasmJs.kt.
-    multiplatformTargets: ['common', 'jvm', 'wasmJs']
+    multiplatformTargets: ['common', 'jvm', 'wasmJs', 'native', 'disk', 'linuxX64', 'macosArm64', 'mingwX64']
   FunctionNaming:
     # Composables are named like types (the Compose convention).
     ignoreAnnotated: ['Composable']

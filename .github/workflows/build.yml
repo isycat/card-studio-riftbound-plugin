@@ -1,9 +1,10 @@
 name: Build
 
-# Builds the plugin for the desktop and the browser, and runs the tests, ktlint and detekt.
+# Builds the plugin for Windows, Linux, macOS and the browser, and runs the tests, ktlint and detekt.
 # The tests draw cards with the fonts, symbols and card designs that aren't in this repository (README). The secret
 # CARDSTUDIO_PACKS_URL is the address they're downloaded from. A pull request from a fork gets no secret, so it's built
-# and linted, but its tests are only compiled. publish.yml does the publishing.
+# and linted, but its tests are only compiled. No art packs are downloaded and no sample cards are rendered here.
+# publish.yml does the publishing.
 
 on:
   workflow_dispatch:
@@ -27,7 +28,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: card-studio-riftbound-plugin
@@ -37,11 +38,25 @@ jobs:
           path: card-studio-riftbound-plugin
           persist-credentials: false
 
-      # The plugin builds against cardSTUDIO, checked out beside it: main for main, dev for everything else.
+      # The plugin builds against cardSTUDIO, checked out beside it: for a pull request, its branch of the same name where it
+      # has one, as a change to both is made on; else main for main, and dev for everything else.
+      - name: Find cardSTUDIO's branch
+        id: card-studio
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref }}
+          OTHERWISE: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+        run: |
+          if [ -n "$BRANCH" ] && git ls-remote --exit-code --heads https://github.com/isycat/card-studio "refs/heads/$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=$OTHERWISE" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
         with:
           repository: isycat/card-studio
-          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'dev' }}
+          ref: ${{ steps.card-studio.outputs.ref }}
           path: card-studio
           submodules: recursive
           persist-credentials: false

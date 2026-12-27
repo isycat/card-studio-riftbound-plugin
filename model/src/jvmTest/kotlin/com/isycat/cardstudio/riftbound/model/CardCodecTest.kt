@@ -1,6 +1,6 @@
 package com.isycat.cardstudio.riftbound.model
 
-import java.io.File
+import toolkit.files.FilePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -62,10 +62,10 @@ class CardCodecTest {
 
     @Test
     fun `pictures are kept by their whole paths`() {
-        val dir = File("build/tmp/codec").absoluteFile
+        val dir = FilePath.of("/home/cards")
         val card = RbCard(art = listOf(ArtLayer(source = "art/ahri.png"), ArtLayer(source = "https://example.com/a.png")))
         val whole = CardCodec.withWholePaths(card, dir)
-        assertEquals(File(dir, "art/ahri.png").normalize().path, whole.art[0].source)
+        assertEquals(dir.resolve("art/ahri.png").text, whole.art[0].source)
         assertEquals("https://example.com/a.png", whole.art[1].source)
     }
 }

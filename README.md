@@ -1,7 +1,8 @@
 # card-studio-riftbound-plugin
 
 A [cardSTUDIO](https://github.com/isycat/card-studio) plugin with an editor for Riftbound style cards. It opens and saves
-`.rbcard` files, exports images and layered files, and sends cards to cardSTUDIO's sheet.
+`.rbcard` files, exports images and layered files, and sends cards to the program's sheet. It's a module for programs built on
+the ditto editor module host, on Windows, Linux and macOS (Kotlin/Native) and in the browser (WASM).
 
 This is an unofficial fan project. Riftbound and League of Legends are trademarks of Riot Games, Inc. It isn't made, endorsed or supported by them.
 
@@ -18,15 +19,17 @@ builds, but the editor's tab only says that the designs are missing, and the tes
 
 - `model`: the card, its file format and the importers. No Compose.
 - `render`: draws a card at any size, for the preview and the exports.
-- `plugin`: the editor.
+- `plugin`: the editor and the card file type, as an editor module: a program adds `RiftboundModule()` to its modules, and prints
+  `.rbcard` files through its `cards` (a `CardFileType`). It asks the program for the services in cardSTUDIO's `card-files`.
 
 ## Building
 
 Check out cardSTUDIO, with its submodules, beside this repository (`../card-studio`, or `-PcardStudioDir=`). JDK 21.
 
 ```
-gradlew :plugin:jar   builds plugin/build/libs/riftbound.csplugin
-gradlew check         tests and lint
+gradlew jvmTest           the tests; -Pbrowser adds the browser to a build
+gradlew check             the tests on every platform this computer runs, and lint
+gradlew publishToMavenLocal -Pbrowser   the modules, to try them in a program
 ```
 
 GitHub Actions builds, tests and lints each push to dev or main and each pull request (`.github/workflows/build.yml`).

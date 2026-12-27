@@ -1,4 +1,5 @@
 import com.isycat.cardstudio.gradle.CARD_STUDIO
+import com.isycat.cardstudio.gradle.cardTargets
 
 // The card: its model, the .rbcard file, the symbol and keyword markup, and importers for official card data and web card maker files.
 // No Compose, so it's quick to test.
@@ -13,22 +14,9 @@ plugins {
 
 group = "com.isycat.cardstudio.riftbound"
 
-kotlin {
-    jvmToolchain(21)
-    compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-    }
-    jvm()
-    // The browser target only in the web app's build, which includes this one, or with -Pbrowser, to publish it (cardSTUDIO's README).
-    if (gradle.parent != null || hasProperty("browser")) {
-        @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-        wasmJs {
-            browser {
-                testTask { enabled = false }
-            }
-        }
-    }
+cardTargets()
 
+kotlin {
     sourceSets {
         commonMain.dependencies {
             api("org.jetbrains.kotlinx:kotlinx-serialization-core:1.12.0")

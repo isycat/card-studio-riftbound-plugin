@@ -10,10 +10,14 @@ import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Surface
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class CardCornersTest {
+    @BeforeTest
+    fun graphics() = useComposeGraphics()
+
     private val renderer = CardRenderer()
 
     // A white picture as big as the card.

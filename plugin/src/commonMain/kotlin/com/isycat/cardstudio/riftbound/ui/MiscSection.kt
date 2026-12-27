@@ -1,25 +1,19 @@
 package com.isycat.cardstudio.riftbound.ui
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.isycat.cardstudio.kit.ui.AddButton
 import com.isycat.cardstudio.kit.ui.ColorField
 import com.isycat.cardstudio.kit.ui.GroupTitle
 import com.isycat.cardstudio.kit.ui.Hint
+import com.isycat.cardstudio.kit.ui.KitIcons
 import com.isycat.cardstudio.kit.ui.PickOption
 import com.isycat.cardstudio.kit.ui.Picker
 import com.isycat.cardstudio.kit.ui.SettingHint
 import com.isycat.cardstudio.kit.ui.SettingRow
 import com.isycat.cardstudio.kit.ui.SliderField
 import com.isycat.cardstudio.kit.ui.SwitchSetting
+import com.isycat.cardstudio.kit.ui.backTo
 import com.isycat.cardstudio.kit.ui.partField
 import com.isycat.cardstudio.kit.ui.selectsPart
 import com.isycat.cardstudio.riftbound.model.Misc
@@ -41,14 +35,10 @@ internal fun MiscSection(session: EditorSession, card: RbCard, prints: Set<Strin
     TextStylesGroup(session, card)
     PrintLayersGroup(session, card)
     if (hasOverrides(card)) {
-        TextButton(onClick = {
+        AddButton("Reset all overrides", KitIcons.Restart) {
             session.editor.edit(name = "Reset all overrides") { c ->
                 c.copy(misc = Misc(), layers = emptyMap(), design = c.design.copy(look = null))
             }
-        }) {
-            Icon(Icons.Outlined.RestartAlt, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Put all of these back to the card's own")
         }
     }
 }
@@ -113,16 +103,16 @@ private fun TextGroup(session: EditorSession, card: RbCard, prints: Set<String>)
         session.misc("italic-reminders") { it.copy(italicReminders = v) }
     }
     SwitchSetting("Leave out reminder text", misc.hideReminders) { v -> session.misc("hide-reminders") { it.copy(hideReminders = v) } }
-    SettingRow("Rules size") {
+    SettingRow("Rules size", menu = backTo("0 px") { session.misc("rules-size") { it.copy(rulesSizeOffset = 0.0) } }) {
         SliderField(misc.rulesSizeOffset, { v ->
             session.misc("rules-size") { it.copy(rulesSizeOffset = v) }
-        }, -RULES_SIZE_RANGE..RULES_SIZE_RANGE, Modifier.selectsPart("rules"), unit = "px", default = 0.0)
+        }, -RULES_SIZE_RANGE..RULES_SIZE_RANGE, Modifier.selectsPart("rules"), unit = "px")
     }
     if (Prints.EQUIPMENT in prints) {
-        SettingRow("Band text size") {
+        SettingRow("Band text size", menu = backTo("0 px") { session.misc("equipment-size") { it.copy(equipmentSizeOffset = 0.0) } }) {
             SliderField(misc.equipmentSizeOffset, { v ->
                 session.misc("equipment-size") { it.copy(equipmentSizeOffset = v) }
-            }, -RULES_SIZE_RANGE..RULES_SIZE_RANGE, Modifier.selectsPart("equipment"), unit = "px", default = 0.0)
+            }, -RULES_SIZE_RANGE..RULES_SIZE_RANGE, Modifier.selectsPart("equipment"), unit = "px")
         }
     }
     SettingHint("Long text still shrinks to fit its box.")

@@ -6,11 +6,8 @@ import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlMap
 import com.charleskorn.kaml.YamlScalar
 import com.isycat.cardstudio.kit.card.CardFiles
-import com.isycat.cardstudio.kit.io.LocalFile
-import com.isycat.cardstudio.kit.io.localFile
-import com.isycat.cardstudio.kit.io.readText
-import com.isycat.cardstudio.kit.io.writeThroughTemp
 import com.isycat.cardstudio.kit.pictures.PictureSources
+import toolkit.files.FilePath
 
 /**
  * Reads and writes `.rbcard` files: YAML of a [RbCard], with only what differs from the defaults written (the
@@ -73,14 +70,9 @@ object CardCodec : PictureSources(), CardFiles<RbCard> {
         ),
     ).encodeToString(RbCard.serializer(), card)
 
-    override fun read(file: LocalFile): RbCard = decode(file.readText())
-
-    /** Writes [card] to [file] through a temporary file beside it, so a failed write never leaves half a card. */
-    override fun write(card: RbCard, file: LocalFile) = writeThroughTemp(file, encode(card).encodeToByteArray())
-
-    /** [card] with every picture path that's relative to [cardDir] (written by hand) made whole. */
-    override fun withWholePaths(card: RbCard, cardDir: LocalFile): RbCard {
-        fun whole(path: String) = if (isFile(path) && !isWhole(path)) localFile(cardDir, path)?.let(::pathFor) ?: path else path
+    /** [card] with every picture path that's relative to [folder] (written by hand) made whole. */
+    override fun withWholePaths(card: RbCard, folder: FilePath): RbCard {
+        fun whole(path: String) = wholePath(path, folder)
         return card.copy(art = card.art.map { it.copy(source = whole(it.source)) })
     }
 }
