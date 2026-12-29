@@ -21,6 +21,7 @@ builds, but the editor's tab only says that the designs are missing, and the tes
 - `render`: draws a card at any size, for the preview and the exports.
 - `plugin`: the editor and the card file type, as an editor module: a program adds `RiftboundModule()` to its modules, and prints
   `.rbcard` files through its `cards` (a `CardFileType`). It asks the program for the services in cardSTUDIO's `card-files`.
+- `module`: the plugin as a file of its own, a native library, or a wasm program in a page, that a program loads as it runs (cardSTUDIO's `module-loader`).
 
 ## Building
 
@@ -29,6 +30,8 @@ Check out cardSTUDIO, with its submodules, beside this repository (`../card-stud
 ```
 gradlew jvmTest           the tests; -Pbrowser adds the browser to a build
 gradlew check             the tests on every platform this computer runs, and lint
+gradlew :module:packLinuxX64   the plugin as a file of its own, in module/build/packed (riftbound-linux-x64.zip);
+                          also packMingwX64, and packBrowser -Pbrowser for a page
 gradlew publishToMavenLocal -Pbrowser   the modules, to try them in a program
 ```
 

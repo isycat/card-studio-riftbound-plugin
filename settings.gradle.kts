@@ -12,7 +12,9 @@ plugins {
 
 rootProject.name = "card-studio-riftbound-plugin"
 
-// The card model and its files (no Compose), the card renderer, and the plugin itself (the editor module).
+// The card model and its files (no Compose), the card renderer, the plugin itself (the editor module), and the plugin as
+// a file of its own that a program loads.
 include(":model")
 include(":render")
 include(":plugin")
+include(":module")
