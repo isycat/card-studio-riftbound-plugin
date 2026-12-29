@@ -117,10 +117,12 @@ class StyleLibrary private constructor(
     internal fun style(key: String): Style? = set(key)
 
     /** The style [card] is drawn with, or null when there's no design for its type. */
-    fun forCard(card: RbCard): Style? {
-        val key = Key.of(card)
-        return if (key.type == "SignatureChampionUnit") signatureChampion(key) else lookup(key)
-    }
+    fun forCard(card: RbCard): Style? = Key.of(card).let { forKey(it) ?: forKey(it.nearest()) }
+
+    /** The rarity whose design [card] is drawn with because there's none for its own, or null when it has its own. */
+    fun borrowed(card: RbCard): String? = Key.of(card).let { key -> key.nearest().rarity.takeIf { forKey(key) == null } }
+
+    private fun forKey(key: Key): Style? = if (key.type == "SignatureChampionUnit") signatureChampion(key) else lookup(key)
 
     // A signature champion unit: a signature unit's frame with a champion's name, title and icon.
     private fun signatureChampion(key: Key): Style? {
@@ -149,6 +151,9 @@ class StyleLibrary private constructor(
 
     /** What a card is looked up by: its design type, domains (display names) and rarity. */
     internal data class Key(val type: String, val domains: List<String>, val rarity: String) {
+        /** The key whose design is nearest where there's none for this one: a showcase card is drawn as an epic one. */
+        fun nearest(): Key = copy(rarity = "Epic")
+
         fun candidates(): List<String> = when {
             type.startsWith("Token") -> listOf("$type|Neutral||${tokenRarity()}")
             type == "Battlefield" -> listOf("Battlefield|Neutral||$rarity")

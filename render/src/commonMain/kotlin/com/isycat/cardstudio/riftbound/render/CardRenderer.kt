@@ -59,6 +59,9 @@ class CardRenderer(
 ) {
     private val context = LayoutContext(icons, styles, textureScale, styles.domainColors, ::art)
 
+    /** The rarity whose frame [card] is drawn with because its own has none, or null when it has its own. */
+    fun borrowed(card: RbCard): String? = styles.borrowed(card)
+
     /** [card] laid out, with its pictures from [images] and the copyright's year [year]. */
     fun scene(card: RbCard, images: ImageSource, year: Int = currentYear()): CardScene =
         inOneGo { pause -> laidOut(card, images, year, pause) }

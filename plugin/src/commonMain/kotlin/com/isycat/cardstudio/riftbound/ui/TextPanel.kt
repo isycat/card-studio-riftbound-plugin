@@ -98,7 +98,7 @@ internal fun PowerRow(session: EditorSession, card: RbCard) {
     SettingRow("Power") {
         NumberField(card.power.toDouble(), { v ->
             editor.edit("power") { it.copy(power = v.toInt().coerceIn(0, POWER_MAX)) }
-        }, Modifier.width(SMALL_WIDTH).partField("power"), range = 0.0..POWER_MAX.toDouble())
+        }, 0.0..POWER_MAX.toDouble(), Modifier.width(SMALL_WIDTH).partField("power"))
         Spacer(Modifier.width(12.dp))
         val options =
             listOf(

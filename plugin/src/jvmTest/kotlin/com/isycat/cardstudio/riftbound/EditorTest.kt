@@ -1,14 +1,26 @@
 package com.isycat.cardstudio.riftbound
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import com.isycat.cardstudio.kit.testing.EditorWindow
+import com.isycat.cardstudio.kit.ui.CardFrame
+import com.isycat.cardstudio.kit.ui.PREVIEW_TAG
 import com.isycat.cardstudio.riftbound.model.Misc
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.plugin.EditorSession
@@ -22,7 +34,7 @@ import kotlin.test.assertTrue
 class EditorTest {
     @Test
     fun `a card is shown as it's printed, and typing in a panel changes it`() = TestCards.unit.withArt().inEditor { session ->
-        assertFalse(drawn().designMissing)
+        assertEquals(CardFrame.Own, drawn().frame)
         screenshot("unit")
         onAllNodes(hasSetTextAction() and hasText("Ink Archivist")).onFirst().performTextReplacement("Ink Keeper")
         drawn()
@@ -34,7 +46,7 @@ class EditorTest {
     @Test
     fun `a new card is drawn blank`() = RbCard().inEditor {
         assertTrue(drawn().scene.parts.isNotEmpty())
-        assertFalse(drawn().designMissing)
+        assertEquals(CardFrame.Own, drawn().frame)
         screenshot("new")
     }
 
@@ -45,7 +57,6 @@ class EditorTest {
         screenshot("on-card-rules")
     }
 
-    /** "We can't click on ... when they are currently empty". */
     @Test
     fun `an empty field is edited where it would print`() {
         val empty = TestCards.unit.copy(
@@ -54,6 +65,45 @@ class EditorTest {
         )
         empty.inEditor { opensEach(it, "name", "subtitle", "energy", "power", "might", "tags", "rules", "flavor", "info") }
     }
+
+    @Test
+    fun `a right press opens the menu of what it is on`() = TestCards.unit.withArt().inEditor { session ->
+        fun offers(name: String, vararg entries: String) {
+            waitForIdle()
+            screenshot(name)
+            entries.forEach { onAllNodes(hasText(it) and !hasSetTextAction()).onLast().assertIsDisplayed() }
+            onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Escape) }
+            waitForIdle()
+        }
+        rightClickOnCard("name")
+        offers("menu-field", "Edit name", "Paste", "Add picture…", "Send to sheet", "Fit the card")
+        onNodeWithTag(PREVIEW_TAG).performMouseInput { rightClick(Offset(center.x, height * 0.3f)) }
+        offers("menu-picture", "Replace picture…", "Hide picture", "Bring to front", "Send to back", "Paste", "Remove")
+        assertEquals("art:0", session.editor.picked)
+        onNodeWithText("study.png").performMouseInput { rightClick() }
+        offers("menu-row", "Replace picture…", "Hide picture", "Remove")
+        onAllNodes(hasSetTextAction() and hasText("Ink Archivist")).onFirst().performMouseInput { rightClick() }
+        offers("menu-text", "Cut", "Copy", "Paste", "Select all")
+    }
+
+    @Test
+    fun `the panels beside the card are made wider by their edge, and the card keeps clear of them`() =
+        TestCards.unit.withArt().inEditor { session ->
+            fun drag(from: Offset, by: Float) = onNodeWithTag(PREVIEW_TAG).performMouseInput {
+                moveTo(from)
+                press()
+                repeat(4) { moveBy(Offset(by / 4, 0f)) }
+                release()
+            }
+            val before = session.view.room
+            drag(Offset(333f, 100f), 80f)
+            waitForIdle()
+            assertEquals(before.left + 80f, session.view.room.left)
+            drag(Offset(WINDOW - 373f, 100f), -60f)
+            waitForIdle()
+            assertEquals(before.right - 60f, session.view.room.right)
+            screenshot("wider-panels")
+        }
 
     @Test
     fun `equipment, legends and battlefields are edited where they're printed`() {
@@ -84,6 +134,10 @@ class EditorTest {
         screenshot("misc")
         onNodeWithText("Reset all overrides").performClick()
         assertEquals(Misc(), it.editor.card.misc)
+    }
+
+    private companion object {
+        const val WINDOW = 1440f
     }
 
     private fun EditorWindow<*, *>.opensEach(session: EditorSession, vararg fields: String) = fields.forEach {

@@ -2,16 +2,17 @@ package com.isycat.cardstudio.riftbound.editor
 
 import com.isycat.cardstudio.kit.platform.oneThread
 import com.isycat.cardstudio.kit.platform.pauseWhenDue
+import com.isycat.cardstudio.kit.ui.CardFrame
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.render.CardRenderer
 import com.isycat.cardstudio.riftbound.render.CardScene
 import com.isycat.cardstudio.riftbound.render.Icons
 
 /**
- * A rendered card: the [card], its [scene], what its design prints ([prints], see [CardRenderer.prints]), and whether
- * the design has no frame ([designMissing]).
+ * A rendered card: the [card], its [scene], what its design prints ([prints], see [CardRenderer.prints]), and what
+ * [frame] it is drawn with.
  */
-class BuiltScene(val card: RbCard, val scene: CardScene, val prints: Set<String>, val designMissing: Boolean)
+class BuiltScene(val card: RbCard, val scene: CardScene, val prints: Set<String>, val frame: CardFrame)
 
 /** Renders cards for the preview and exports. [build] must run on the scene thread (the kit's SceneBuilder). */
 class SceneRenderer(icons: Icons, private val art: ArtStore) {
@@ -29,13 +30,10 @@ class SceneRenderer(icons: Icons, private val art: ArtStore) {
     fun build(card: RbCard): BuiltScene {
         val scene = prepared?.takeIf { it.first === card }?.second ?: renderer.scene(card, art)
         prepared = null
-        return BuiltScene(card, scene, renderer.prints(card), designMissing = DESIGN in scene.missing)
+        val frame = renderer.borrowed(card)?.let { CardFrame.Borrowed("${it.lowercase()} frame") } ?: CardFrame.Own
+        return BuiltScene(card, scene, renderer.prints(card), frame)
     }
 
     /** What [card]'s design prints, as [CardRenderer.prints] says. Cheap enough for the UI thread. */
     fun prints(card: RbCard): Set<String> = renderer.prints(card)
-
-    private companion object {
-        const val DESIGN = "design"
-    }
 }
