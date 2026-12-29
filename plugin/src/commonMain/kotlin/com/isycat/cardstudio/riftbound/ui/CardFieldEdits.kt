@@ -22,6 +22,11 @@ import com.isycat.cardstudio.riftbound.plugin.EditorSession
 internal class CardFieldEdits(private val session: EditorSession) : OnCardFields {
     override fun edits(field: String): Boolean = field in FIELDS
 
+    /** The two ends of the bottom line are edited together. */
+    override fun editorOf(field: String): String = if (field.startsWith(INFO)) "info" else field
+
+    override fun partOf(field: String): String = if (field.startsWith(INFO)) field else field.substringBefore(':')
+
     override fun of(field: String, onClose: () -> Unit): OnCardEdit? {
         if (!edits(field)) return null
         val editor = session.editor
@@ -77,7 +82,7 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
                     val rarity = Rarity.entries.firstOrNull { it.name == v } ?: return@Menu
                     editor.edit("rarity") { it.copy(info = it.info.copy(rarity = rarity)) }
                 }
-            "info" -> panel("Set and bottom line", 440.dp) { InfoSection(session, card) }
+            "info:set", "info:artist" -> panel("Set and bottom line", 440.dp) { InfoSection(session, card) }
             else -> null
         }
     }
@@ -110,8 +115,11 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
         val FIELDS =
             setOf(
                 "name", "subtitle", "energy", "power", "might", "type", "tags", "rules", "equipment", "flavor", "rarity", "domains",
-                "info",
+                "info:set", "info:artist",
             )
+
+        /** What the bottom line's parts are named from: the set and number, and the artist. */
+        const val INFO = "info:"
     }
 }
 

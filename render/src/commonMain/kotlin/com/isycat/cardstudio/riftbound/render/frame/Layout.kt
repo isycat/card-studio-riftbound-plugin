@@ -1,6 +1,7 @@
 package com.isycat.cardstudio.riftbound.render.frame
 
 import androidx.compose.ui.geometry.Size
+import com.isycat.cardstudio.kit.card.CardHitMap
 import com.isycat.cardstudio.kit.pictures.drawWhole
 import com.isycat.cardstudio.riftbound.model.ArtLayer
 import com.isycat.cardstudio.riftbound.model.ArtPlacement
@@ -1311,18 +1312,28 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
 
     fun setInfo() {
         val si = s["setInfo"] ?: return
-        val text = listOf(card.info.set.trim(), card.info.number.trim(), card.info.language.trim()).filter {
-            it.isNotEmpty()
-        }.joinToString(" • ")
+        val words = listOf("set" to card.info.set, "info:number" to card.info.number, "info:language" to card.info.language)
+            .map { (row, words) -> row to words.trim() }.filter { it.second.isNotEmpty() }
+        val text = words.joinToString(" • ") { it.second }
         val size = si.num("fontSize", SET_SIZE)
         if (text.isEmpty()) {
-            return scene.slot("info", CardElement.INFO, Rect.makeXYWH(si.num("x"), si.num("y"), EMPTY_SLOT, size * LINE), "Set and number")
+            return scene.slot(
+                "info:set",
+                CardElement.INFO,
+                Rect.makeXYWH(si.num("x"), si.num("y"), EMPTY_SLOT, size * LINE),
+                "Set and number",
+            )
         }
         val color = colorOf(si, "#fff", "info")
         val shadow = shadowOf(si, part = "info")
         val x = si.num("x")
         val y = si.num("y")
         val width = measure(text, si, size) * SET_SQUEEZE
+        scene.rows["info:set"] = words.mapIndexed { i, (row, its) ->
+            val before = words.take(i).joinToString("") { "${it.second} • " }
+            val from = x + measure(before, si, size) * SET_SQUEEZE
+            CardHitMap.Row(row, CardHitMap.Box(from, y, from + measure(its, si, size) * SET_SQUEEZE, y + size * 1.2f))
+        }
         scene.text(CardElement.INFO, Rect.makeXYWH(x, y, width, size * 1.2f), black(color), "info:set", "Set and number") { c ->
             line(c, text, si, size, x, y, color, shadow, SET_SQUEEZE)
         }
@@ -1347,7 +1358,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
         val size = il.num("fontSize", ILLUSTRATOR_SIZE)
         if (lead.isEmpty() && copyright.isEmpty()) {
             val box = Rect.makeLTRB(right - EMPTY_SLOT, il.num("y"), right, il.num("y") + size * LINE)
-            return scene.slot("info", CardElement.INFO, box, "Artist")
+            return scene.slot("info:artist", CardElement.INFO, box, "Artist")
         }
         val leadWidth = measure(lead, il, size)
         val measured = leadWidth + measure(copyright, il, size)
@@ -1364,6 +1375,11 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
         val brushW = BRUSH_H * BRUSH_RATIO
         val showBrush = artist.isNotEmpty()
         val left = right - width
+        val copyrightFrom = left + leadWidth * squeeze
+        scene.rows["info:artist"] = listOfNotNull(
+            CardHitMap.Row("info", CardHitMap.Box(left, y, copyrightFrom, y + size)).takeIf { artist.isNotEmpty() },
+            CardHitMap.Row("info:copyright", CardHitMap.Box(copyrightFrom, y, right, y + size)).takeIf { copyright.isNotEmpty() },
+        )
         scene.text(
             CardElement.INFO,
             Rect.makeLTRB(left - (if (showBrush) brushW + 3 else 0f), y, right, y + size * 1.2f),
@@ -1372,7 +1388,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
             "Artist",
         ) { c ->
             if (lead.isNotEmpty()) line(c, lead, il, size, left, y, color, shadow, squeeze)
-            if (copyright.isNotEmpty()) line(c, copyright, il, size, left + leadWidth * squeeze, y, grey, shadow, squeeze)
+            if (copyright.isNotEmpty()) line(c, copyright, il, size, copyrightFrom, y, grey, shadow, squeeze)
             if (showBrush) {
                 icons.brush?.let { brush ->
                     val rect = Rect.makeXYWH(left - 3 - brushW, y + size / 2 - BRUSH_H / 2 - 2, brushW, BRUSH_H)

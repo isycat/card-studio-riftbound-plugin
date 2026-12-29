@@ -24,6 +24,7 @@ import com.isycat.cardstudio.kit.ui.PREVIEW_TAG
 import com.isycat.cardstudio.riftbound.model.Misc
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.plugin.EditorSession
+import com.isycat.cardstudio.riftbound.ui.Sections
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,6 +35,27 @@ import kotlin.test.assertTrue
 class EditorTest {
     @Test
     fun `Tab hides the panels after a click on the card, and F6 goes round them`() = TestCards.unit.inEditor { checkPanelKeys() }
+
+    @Test
+    fun `panels hidden for want of room come back with a wider window, and a button shows hidden ones`() =
+        TestCards.unit.inEditor(opensAt = 800) {
+            checkPanelRoom()
+        }
+
+    @Test
+    fun `Tab after a field edited on the card goes to the next one, and hiding the panels doesn't move the card`() =
+        TestCards.unit.inEditor { checkTabAfterField("name") }
+
+    @Test
+    fun `Tab goes round the fields of the panels`() = TestCards.unit.inEditor { checkTabInPanels("Name") }
+
+    @Test
+    fun `Escape puts back what the name said`() = TestCards.unit.inEditor { checkEscape("Name") }
+
+    @Test
+    fun `the edge of a floating panel leaves the columns as wide as they are`() = TestCards.unit.inEditor {
+        checkFloatingEdge(Sections.CARD)
+    }
 
     @Test
     fun `a double click on a printed field gives its editor the keyboard`() = TestCards.unit.inEditor { checkDoubleClick("name") }
@@ -70,9 +92,37 @@ class EditorTest {
 
     @Test
     fun `a click on a printed field edits it there`() = TestCards.unit.inEditor { session ->
-        opensEach("name", "subtitle", "energy", "power", "type", "domains", "tags", "might", "rules", "flavor", "info", "rarity")
+        opensEach("name", "subtitle", "energy", "power", "type", "domains", "tags", "might", "rules", "flavor", "rarity")
+        opensEach("info:set", "info:artist")
         clickOnCard("rules")
         screenshot("on-card-rules")
+    }
+
+    @Test
+    fun `the bottom line is two areas, and a click puts the caret in what was clicked`() {
+        val card = TestCards.unit.copy(info = TestCards.unit.info.copy(language = "EN", copyright = "Inkwell"))
+        card.inEditor { session ->
+            val hits = drawn().scene.hits
+            val (set, artist) = listOf("info:set", "info:artist").map { checkNotNull(hits.of(it)) }
+            assertTrue(set.right < artist.left, "nothing between them is an area")
+            val texts = mapOf(
+                "set" to "ISY",
+                "info:number" to "007/120",
+                "info:language" to "EN",
+                "info" to "isycat",
+                "info:copyright" to "Inkwell",
+            )
+            assertEquals(texts.keys.toList(), (set.rows + artist.rows).map { it.id })
+            for (field in listOf(set, artist)) {
+                for (row in field.rows) {
+                    clickAt(row.box.run { Offset((left + right) / 2, (top + bottom) / 2) })
+                    assertEquals(field.id to texts[row.id], session.editor.onCard.field to typing(), row.id)
+                    if (row.id == "info") screenshot("on-card-artist")
+                    session.editor.onCard.close()
+                    waitForIdle()
+                }
+            }
+        }
     }
 
     @Test
@@ -81,7 +131,7 @@ class EditorTest {
             name = "", subtitle = "", energy = "", power = 0, might = "", tags = emptyList(), rules = "", flavor = "",
             info = TestCards.unit.info.copy(set = "", number = "", language = "", artist = "", copyright = ""),
         )
-        empty.inEditor { opensEach("name", "subtitle", "energy", "power", "might", "tags", "rules", "flavor", "info") }
+        empty.inEditor { opensEach("name", "subtitle", "energy", "power", "might", "tags", "rules", "flavor", "info:set", "info:artist") }
     }
 
     @Test

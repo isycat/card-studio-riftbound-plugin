@@ -47,6 +47,9 @@ internal class SceneParts(val card: RbCard, val w: Float, val h: Float) {
     /** Where fields are laid out, drawn or not, so an empty one can be clicked where it would print ([CardScene.slots]). */
     val slots = mutableListOf<CardHitMap.Field>()
 
+    /** Where the rows of the bottom line's editor are printed, by the part that prints them ([CardScene.rows]). */
+    val rows = mutableMapOf<String, List<CardHitMap.Row>>()
+
     fun slot(key: String, element: CardElement, box: Rect, label: String = element.displayName) {
         slots += CardHitMap.Field(key, label, box.left, box.top, box.right, box.bottom)
     }

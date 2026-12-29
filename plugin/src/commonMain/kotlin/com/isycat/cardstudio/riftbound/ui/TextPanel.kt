@@ -140,22 +140,22 @@ internal fun InfoSection(session: EditorSession, card: RbCard) {
     SettingRow("Number") {
         PanelField(info.number, { v ->
             info("number") { it.copy(number = v) }
-        }, Modifier.weight(1f).selectsPart("info:set"), placeholder = "e.g. 038/167")
+        }, Modifier.weight(1f).partField("info:set", "info:number"), placeholder = "e.g. 038/167")
     }
     SettingRow("Language") {
         PanelField(info.language, { v ->
             info("language") { it.copy(language = v.trim().uppercase().take(LANGUAGE_MAX)) }
-        }, Modifier.width(LANGUAGE_WIDTH).selectsPart("info:set"), placeholder = "None")
+        }, Modifier.width(LANGUAGE_WIDTH).partField("info:set", "info:language"), placeholder = "None")
     }
     SettingRow("Artist") {
         PanelField(info.artist, { v ->
             info("artist") { it.copy(artist = v) }
-        }, Modifier.weight(1f).partField("info"))
+        }, Modifier.weight(1f).partField("info:artist", "info"))
     }
     SettingRow("Copyright") {
         PanelField(info.copyright, { v ->
             info("copyright") { it.copy(copyright = v) }
-        }, Modifier.weight(1f).selectsPart("info"), placeholder = "None")
+        }, Modifier.weight(1f).partField("info:artist", "info:copyright"), placeholder = "None")
     }
     SettingHint(
         "The rarity picks the frame's finish and the gem. ${CardInfo.YEAR} in the copyright stands for this year; the " +

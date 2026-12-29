@@ -25,7 +25,8 @@ import org.jetbrains.skia.Picture
  * [missing] lists the pictures the design needs that the asset pack doesn't have, so the editor can say so.
  * [layerDefaults] holds the layers an element's text goes on when the card doesn't choose them, by element id, where
  * that isn't the element's [CardElement.defaultTags] (black text keeps off the white layer). [slots] are where the
- * layout puts fields, whether they're printed or empty, named as the [hits] name them.
+ * layout puts fields, whether they're printed or empty, named as the [hits] name them. [rows] are where the rows of a field's
+ * editor are printed, for a field that prints several.
  */
 class CardScene(
     val size: Size,
@@ -34,6 +35,7 @@ class CardScene(
     val missing: List<String> = emptyList(),
     val layerDefaults: Map<String, List<String>> = emptyMap(),
     val slots: List<CardHitMap.Field> = emptyList(),
+    val rows: Map<String, List<CardHitMap.Row>> = emptyMap(),
 ) {
     /** The layers [element] goes on when the card doesn't choose them. */
     fun layerDefaultsOf(element: CardElement): List<String> = layerDefaults[element.id] ?: element.defaultTags
@@ -55,7 +57,7 @@ class CardScene(
                 val boxes = if (id in APART) pieces + slots else listOf((pieces + slots).reduce(::merged))
                 val label = printed[id]?.first()?.label ?: laidOut.getValue(id).first().label
                 boxes.map { it.intersect(card) }.filter { it.width > 0f && it.height > 0f }
-                    .map { CardHitMap.Field(id, label, it.left, it.top, it.right, it.bottom) }
+                    .map { CardHitMap.Field(id, label, it.left, it.top, it.right, it.bottom, rows = rows[id].orEmpty()) }
             },
         )
     }
@@ -162,12 +164,12 @@ class CardScene(
         val HIT_FIELDS =
             setOf(
                 "name", "subtitle", "energy", "power", "might", "type", "tags", "rules", "equipment", "flavor", "rarity", "domains",
-                "info",
+                "info:set", "info:artist",
             )
 
         // The field a part is edited with: the type line's tags with the tags, its tag and icon with the type, the name and
         // title it prints with the name and title, a battlefield's upside-down rules with the rules, the icons
-        // with the rarity and domains, and every piece of the bottom line with the bottom line.
+        // with the rarity and domains.
         fun hitField(key: String): String = when {
             key == "type:tags" -> "tags"
             key == "type:tag" || key == "type:icon" -> "type"
@@ -176,7 +178,6 @@ class CardScene(
             key == "rules:flipped" -> "rules"
             key == "icons:rarity" -> "rarity"
             key == "icons:domains" -> "domains"
-            key.startsWith("info") -> "info"
             else -> key
         }
     }

@@ -80,7 +80,7 @@ class CardRenderer(
         art(scene, images, ArtPlacement.ABOVE_TEXT)
         val corners = RRect.makeXYWH(0f, 0f, w, h, CORNER)
         val clip = if (card.misc.squareCorners) null else PathBuilder().addRRect(corners, PathDirection.CLOCKWISE, 0).detach()
-        return CardScene(Size(w, h), scene.parts, clip, scene.missing.distinct(), scene.layerDefaults(), scene.slots)
+        return CardScene(Size(w, h), scene.parts, clip, scene.missing.distinct(), scene.layerDefaults(), scene.slots, scene.rows)
     }
 
     /** [scene], a piece at a time with a [pause] after each, the frame's textures too ([Textures.inPieces]). */

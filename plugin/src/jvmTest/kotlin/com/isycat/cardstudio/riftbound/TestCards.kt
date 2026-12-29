@@ -104,8 +104,8 @@ internal fun RbCard.session(program: TestProgram = TestProgram()): EditorSession
 }
 
 /** Runs [test] on this card's editor in a window. */
-internal fun RbCard.inEditor(height: Int = 900, test: EditorWindow<RbCard, BuiltScene>.(EditorSession) -> Unit) {
+internal fun RbCard.inEditor(height: Int = 900, opensAt: Int = 1440, test: EditorWindow<RbCard, BuiltScene>.(EditorSession) -> Unit) {
     TestCards.game
     val session = session()
-    editorWindow(session, cardView(session), height = height) { test(session) }
+    editorWindow(session, cardView(session), height = height, opensAt = opensAt) { test(session) }
 }

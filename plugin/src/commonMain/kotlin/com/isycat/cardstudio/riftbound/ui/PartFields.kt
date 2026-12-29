@@ -28,6 +28,8 @@ object Parts : PartMap {
             "icons:rarity" to "rarity",
             "icons:domains" to "domains",
             "info:set" to "set",
+            "info:number" to "set",
+            "info:language" to "set",
         )
 
     /** Whether picking [field] focuses it; a picture's box is only scrolled to and outlined. */
