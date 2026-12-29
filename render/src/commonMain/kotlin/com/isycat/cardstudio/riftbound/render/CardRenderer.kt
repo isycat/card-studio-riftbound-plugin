@@ -1,6 +1,7 @@
 package com.isycat.cardstudio.riftbound.render
 
 import androidx.compose.ui.geometry.Size
+import com.isycat.cardstudio.kit.pictures.drawPart
 import com.isycat.cardstudio.kit.pictures.pictureName
 import com.isycat.cardstudio.kit.platform.currentYear
 import com.isycat.cardstudio.kit.platform.inOneGo
@@ -178,13 +179,12 @@ class ArtPlacer(
                     imageFilter = ImageFilter.makeBlur((art.blur / cover).toFloat(), (art.blur / cover).toFloat(), FilterTileMode.DECAL)
                 }
             }
-        c.drawImageRect(
+        c.drawPart(
             image,
             Rect.makeWH(width, height),
             Rect.makeXYWH(-width / 2, -height / 2, width, height),
             org.jetbrains.skia.FilterMipmap(org.jetbrains.skia.FilterMode.LINEAR, org.jetbrains.skia.MipmapMode.LINEAR),
             paint,
-            true,
         )
         c.restoreToCount(n)
     }

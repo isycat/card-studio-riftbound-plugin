@@ -1,10 +1,12 @@
 package com.isycat.cardstudio.riftbound.editor
 
-import com.isycat.cardstudio.kit.ui.Suggestion
+import androidx.compose.ui.graphics.painter.Painter
 import com.isycat.cardstudio.riftbound.model.Keyword
 import com.isycat.cardstudio.riftbound.model.Keywords
 import com.isycat.cardstudio.riftbound.model.Markup
 import com.isycat.cardstudio.riftbound.model.Symbols
+import com.isycat.compose.ditto.CaretOffer
+import com.isycat.compose.ditto.Suggestion
 
 /**
  * What a card text field offers as it's typed: while a token is being typed (`[sh`), the keywords and symbols whose
@@ -12,10 +14,12 @@ import com.isycat.cardstudio.riftbound.model.Symbols
  * reminder text, as printed cards give it.
  */
 object RulesSuggestions {
-    fun at(text: String, caret: Int): List<Suggestion> = typing(text, caret) ?: reminder(text, caret)
+    /** What to offer at [caret] in [text]; [picture] gives the picture a token (`[shield 1]`) prints as. */
+    fun at(text: String, caret: Int, picture: (token: String) -> Painter? = { null }): List<CaretOffer> =
+        typing(text, caret, picture) ?: reminder(text, caret)
 
     // The token being typed: an open bracket before the caret, and only a token's characters between.
-    private fun typing(text: String, caret: Int): List<Suggestion>? {
+    private fun typing(text: String, caret: Int, picture: (String) -> Painter?): List<CaretOffer>? {
         val open = text.lastIndexOf('[', caret - 1).takeIf { it >= 0 } ?: return null
         val typed = text.substring(open + 1, caret)
         if (typed.isBlank() || typed.any { it == ']' || it == '\n' }) return null
@@ -24,20 +28,29 @@ object RulesSuggestions {
         if (close != null && Symbols.resolve(text.substring(open + 1, close)) != null) return null
         val replaces = open..(close ?: (caret - 1))
         val key = typed.trim().lowercase()
+        fun token(token: String, detail: String) = CaretOffer(Suggestion(token, detail, picture = picture(token)), replaces, "$token ")
         val keywords = Keywords.ALL.filter { it.name.lowercase().startsWith(key) }.map { keyword ->
-            Suggestion("[${badgeOf(keyword)}]", replaces, keyword.group.label)
+            token("[${badgeOf(keyword)}]", keyword.group.label)
         }
         val symbols = Symbols.ALL.filter { it.canonical.lowercase().startsWith(key) && it.kind != Symbols.Kind.ENERGY }.map { symbol ->
-            Suggestion("[${symbol.canonical}]", replaces, describe(symbol))
+            token("[${symbol.canonical}]", describe(symbol))
         }
         return (keywords + symbols).take(MAX_OFFERED).takeIf { it.isNotEmpty() }
     }
 
     // A keyword's reminder, offered after its badge and a space: `[Shield 2] ` offers `(+2 [might] while I'm a defender.)`.
-    private fun reminder(text: String, caret: Int): List<Suggestion> {
+    private fun reminder(text: String, caret: Int): List<CaretOffer> {
         val ready = caret > 0 && text[caret - 1] == ' ' && !text.substring(caret).trimStart().startsWith("(")
         val line = text.substring(text.lastIndexOf('\n', caret - 1) + 1, caret)
-        return listOfNotNull(if (ready) reminderAfter(line)?.let { Suggestion(it, caret until caret, "Reminder") } else null)
+        return listOfNotNull(
+            if (ready) {
+                reminderAfter(line)?.let {
+                    CaretOffer(Suggestion(it, "Reminder"), caret until caret, "$it ")
+                }
+            } else {
+                null
+            },
+        )
     }
 
     // The reminder of the last keyword badge on [line], its number and cost filled in. What may come after the badge

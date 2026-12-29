@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.isycat.cardstudio.kit.ui.MarkupTextField
 import com.isycat.cardstudio.kit.ui.SettingRow
+import com.isycat.cardstudio.kit.ui.SymbolTextField
 import com.isycat.cardstudio.kit.ui.partField
 import com.isycat.cardstudio.riftbound.editor.RulesSuggestions
 import com.isycat.cardstudio.riftbound.editor.TagSuggestions
@@ -31,8 +31,11 @@ internal fun CardText(
     onChange: (String) -> Unit,
 ) {
     val picker = remember(icons, symbols) { if (symbols) icons.picker() else null }
+    val suggest = remember(icons, symbols) {
+        if (symbols) { text: String, caret: Int -> RulesSuggestions.at(text, caret) { icons.icon(it)?.painter } } else null
+    }
     SettingRow(label) {
-        MarkupTextField(
+        SymbolTextField(
             value,
             onChange,
             icons,
@@ -41,7 +44,7 @@ internal fun CardText(
             singleLine = singleLine,
             placeholder = placeholder,
             picker = picker,
-            suggest = if (symbols) RulesSuggestions::at else null,
+            suggest = suggest,
         )
     }
 }
@@ -56,7 +59,7 @@ internal fun TagsField(tags: List<String>, icons: FieldIcons, onChange: (List<St
     // An outside change (an undo, another card) replaces what's held.
     if (TagSuggestions.split(held) != tags) held = TagSuggestions.join(tags)
     SettingRow("Tags") {
-        MarkupTextField(
+        SymbolTextField(
             held,
             { v ->
                 held = v

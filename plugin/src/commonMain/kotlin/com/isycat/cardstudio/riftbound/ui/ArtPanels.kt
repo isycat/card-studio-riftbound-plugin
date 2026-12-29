@@ -1,16 +1,7 @@
 package com.isycat.cardstudio.riftbound.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.isycat.cardstudio.kit.ui.ChangedDot
-import com.isycat.cardstudio.kit.ui.ControlHeight
 import com.isycat.cardstudio.kit.ui.PickOption
 import com.isycat.cardstudio.kit.ui.Picker
 import com.isycat.cardstudio.kit.ui.PicturePanels
@@ -18,6 +9,7 @@ import com.isycat.cardstudio.kit.ui.SettingHint
 import com.isycat.cardstudio.kit.ui.SettingRow
 import com.isycat.cardstudio.kit.ui.SwitchSetting
 import com.isycat.cardstudio.kit.ui.TagToggle
+import com.isycat.cardstudio.kit.ui.layerNames
 import com.isycat.cardstudio.riftbound.editor.ArtLayers
 import com.isycat.cardstudio.riftbound.model.ArtLayer
 import com.isycat.cardstudio.riftbound.model.ArtPlacement
@@ -73,19 +65,11 @@ private fun printedOn(layers: List<String>?): String? = when {
 private fun PrintsOnRow(card: RbCard, layer: ArtLayer, onChange: (List<String>?) -> Unit) {
     val artwork = card.tagsOf(CardElement.ART)
     val tags = layer.layers ?: artwork
-    SettingRow("Print on") {
-        Row(Modifier.weight(1f).height(ControlHeight), verticalAlignment = Alignment.CenterVertically) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                LAYER_TAGS.forEach { tag ->
-                    TagToggle(tag, tag in tags) {
-                        val next = LAYER_TAGS.filter { (it == tag) != (it in tags) }
-                        onChange(next.takeIf { it != artwork })
-                    }
-                }
-            }
-            if (layer.layers != null) {
-                Spacer(Modifier.width(8.dp))
-                ChangedDot()
+    SettingRow("Print on", changed = if (layer.layers == null) null else layerNames(artwork), onBack = { onChange(null) }) {
+        LAYER_TAGS.forEach { tag ->
+            TagToggle(tag, tag in tags) {
+                val next = LAYER_TAGS.filter { (it == tag) != (it in tags) }
+                onChange(next.takeIf { it != artwork })
             }
         }
     }

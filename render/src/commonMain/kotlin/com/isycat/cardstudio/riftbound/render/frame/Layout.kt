@@ -1,6 +1,7 @@
 package com.isycat.cardstudio.riftbound.render.frame
 
 import androidx.compose.ui.geometry.Size
+import com.isycat.cardstudio.kit.pictures.drawWhole
 import com.isycat.cardstudio.riftbound.model.ArtLayer
 import com.isycat.cardstudio.riftbound.model.ArtPlacement
 import com.isycat.cardstudio.riftbound.model.CardElement
@@ -37,6 +38,7 @@ import org.jetbrains.skia.PathDirection
 import org.jetbrains.skia.PictureRecorder
 import org.jetbrains.skia.RRect
 import org.jetbrains.skia.Rect
+import org.jetbrains.skia.SamplingMode
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -374,7 +376,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
             val n = c.save()
             c.clipRect(rect)
             cutout?.let { c.clipRRect(it, ClipMode.DIFFERENCE, true) }
-            c.drawImageRect(texture, rect, SAMPLING_PAINT)
+            c.drawWhole(texture, rect, SamplingMode.DEFAULT, SAMPLING_PAINT)
             c.clipRect(Rect.makeXYWH(x + 1, y, bw - 2, bh))
             listOf(
                 Triple(bg["marks"], markDomain, false),
@@ -420,7 +422,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
             val image = Textures.energy(e.color("color", "#fff"), radius = r.toDouble(), diamond = diamond, scale = textureScale)
             val rect = Rect.makeXYWH(e.num("x") - r, e.num("y") - r, r * 2, r * 2)
             scene.add(CardElement.FRAME, rect, key = "frame:energy", label = "Energy disc") { c ->
-                c.drawImageRect(image, rect, SAMPLING_PAINT)
+                c.drawWhole(image, rect, SamplingMode.DEFAULT, SAMPLING_PAINT)
             }
         }
         t["textBackground"]?.takeIf { it.bool("isVisible") }?.let { b -> textBackground(b, "text-box", band = false) }
@@ -462,7 +464,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
                 c.rotate(HALF_TURN)
                 c.translate(-(rect.left + rect.width / 2), -(rect.top + rect.height / 2))
             }
-            c.drawImageRect(image, rect, SAMPLING_PAINT)
+            c.drawWhole(image, rect, SamplingMode.DEFAULT, SAMPLING_PAINT)
             c.restoreToCount(n)
         }
     }
@@ -539,7 +541,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
                 marks?.json?.keys?.firstOrNull { it.equals(m, ignoreCase = true) }?.let { marks.str(it) }
             }
             scene.add(CardElement.FRAME, rect, key = "frame:circle:$i", label = "Domain circle ${i + 1}") { c ->
-                c.drawImageRect(disc, rect, SAMPLING_PAINT)
+                c.drawWhole(disc, rect, SamplingMode.DEFAULT, SAMPLING_PAINT)
                 val left = circle.x + circle.dx - circle.size / 2
                 val top = circle.y + circle.dy - circle.size / 2
                 if (markPath != null) {
@@ -1303,7 +1305,7 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
         val image = icons.image(t.str("src") ?: return) ?: return
         val rect = Rect.makeXYWH(t.num("x"), t.num("y"), t.num("width"), t.num("height"))
         scene.add(CardElement.FRAME, rect, key = "frame:trash", label = "Trash marker") { c ->
-            c.drawImageRect(image, rect, SAMPLING_PAINT)
+            c.drawWhole(image, rect, SamplingMode.DEFAULT, SAMPLING_PAINT)
         }
     }
 
@@ -1397,7 +1399,12 @@ internal class Layout(val scene: SceneParts, val s: Style, val images: ImageSour
             val k = min(size / image.width, size / image.height)
             val iw = image.width * k
             val ih = image.height * k
-            c.drawImageRect(image, Rect.makeXYWH(rect.left + (size - iw) / 2, rect.top + (size - ih) / 2, iw, ih), SAMPLING_PAINT)
+            c.drawWhole(
+                image,
+                Rect.makeXYWH(rect.left + (size - iw) / 2, rect.top + (size - ih) / 2, iw, ih),
+                SamplingMode.DEFAULT,
+                SAMPLING_PAINT,
+            )
         }
     }
 

@@ -1,5 +1,6 @@
 package com.isycat.cardstudio.riftbound.editor
 
+import com.isycat.cardstudio.kit.testing.putInto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -10,22 +11,22 @@ class TagSuggestionsTest {
     @Test
     fun `the tag being typed is offered the tags printed cards use, regions marked`() {
         val shown = offered("Ionia, Sh")
-        assertEquals("Shadow Isles,", shown.first().text)
-        assertEquals("Region", shown.first().detail)
+        assertEquals("Shadow Isles, ", shown.first().text)
+        assertEquals("Region", shown.first().offer.detail)
         assertTrue(shown.all { it.text.startsWith("Sh") })
     }
 
     @Test
     fun `a tag the card already has isn't offered again`() {
-        assertTrue(offered("Ionia, Io").none { it.text == "Ionia," })
+        assertTrue(offered("Ionia, Io").none { it.text == "Ionia, " })
     }
 
     @Test
     fun `picking one between others keeps one comma between each`() {
         val text = "Ahri, Io, Mage"
-        val pick = offered(text, caret = 8).first { it.text == "Ionia," }
-        assertEquals("Ahri, Ionia, Mage", TagSuggestions.join(TagSuggestions.split(pick.applyTo(text).first)))
-        assertEquals("Ahri, Ionia, Mage", pick.applyTo(text).first)
+        val pick = offered(text, caret = 8).first { it.text == "Ionia, " }
+        assertEquals("Ahri, Ionia, Mage", TagSuggestions.join(TagSuggestions.split(pick.putInto(text))))
+        assertEquals("Ahri, Ionia, Mage", pick.putInto(text))
     }
 
     @Test

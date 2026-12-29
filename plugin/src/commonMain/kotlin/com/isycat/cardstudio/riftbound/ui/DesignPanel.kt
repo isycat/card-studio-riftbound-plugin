@@ -1,24 +1,9 @@
 package com.isycat.cardstudio.riftbound.ui
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import com.isycat.cardstudio.kit.ui.ControlHeight
+import com.isycat.cardstudio.kit.ui.ControlIconSize
 import com.isycat.cardstudio.kit.ui.FieldIconImage
 import com.isycat.cardstudio.kit.ui.PickOption
 import com.isycat.cardstudio.kit.ui.Picker
@@ -34,8 +19,8 @@ import com.isycat.cardstudio.riftbound.model.Domain
 import com.isycat.cardstudio.riftbound.model.RbCard
 import com.isycat.cardstudio.riftbound.model.TokenType
 import com.isycat.cardstudio.riftbound.plugin.EditorSession
-import com.isycat.compose.ditto.Ditto
-import com.isycat.compose.ditto.Tooltip
+import com.isycat.compose.ditto.Choice
+import com.isycat.compose.ditto.SegmentedToggles
 
 /**
  * The card's type, which picks its frame, and what goes with it: a token's kind, the domains its frame is painted in,
@@ -100,49 +85,31 @@ private fun hasDomains(type: CardType) = type != CardType.BATTLEFIELD && type !=
 internal fun DomainsRow(session: EditorSession, design: Design, onChange: (List<Domain>) -> Unit) {
     val most = if (design.type == CardType.RUNE) 1 else 2
     SettingRow("Domains") {
-        Row(
-            Modifier.weight(1f).height(ControlHeight).partArea("domains"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            Domain.entries.forEach { domain ->
-                DomainToggle(session, domain, domain in design.domains) {
-                    val next = when {
-                        domain in design.domains -> (design.domains - domain).ifEmpty { design.domains }
-                        design.domains.size < most -> design.domains + domain
-                        // Full: the newest replaces the second (a rune's only one).
-                        else -> design.domains.take(most - 1) + domain
-                    }
-                    onChange(next)
-                }
-            }
-        }
+        SegmentedToggles(
+            Domain.entries.map { domain ->
+                val icon = session.fieldIcons.icon("[${domain.slug}]")
+                Choice(domain, domain.displayName, iconOnly = true, picture = { icon?.let { FieldIconImage(it, ControlIconSize) } })
+            },
+            design.domains.toSet(),
+            { chosen -> onChange(domainsAfter(design.domains, chosen, most)) },
+            Modifier.weight(1f).partArea("domains").selectsPart("icons:domains"),
+            fill = true,
+        )
     }
     val names = design.domains.joinToString(" and ") { it.displayName }
     SettingHint(if (most == 1) "$names. A rune has one domain." else "$names. Up to two; the first is the frame's main colour.")
 }
 
-/** A domain's power symbol, bright while the card has the domain and faded while it doesn't; clicking it switches. */
-@Composable
-private fun DomainToggle(session: EditorSession, domain: Domain, on: Boolean, onClick: () -> Unit) {
-    val icon = session.fieldIcons.icon("[${domain.slug}]")
-    Tooltip(domain.displayName) {
-        Box(
-            Modifier
-                .size(30.dp)
-                .clip(CircleShape)
-                .border(2.dp, if (on) Ditto.colors.primary else Color.Transparent, CircleShape)
-                .clickable(role = Role.Checkbox, onClick = onClick)
-                .pointerHoverIcon(PointerIcon.Hand)
-                .selectsPart("icons:domains"),
-            contentAlignment = Alignment.Center,
-        ) {
-            icon?.let { FieldIconImage(it, 20.dp, Modifier.alpha(if (on) 1f else OFF_ALPHA)) }
-        }
+/** The domains once [chosen] are the ones on, from [now]: there is always one, and past [most] the newest replaces the last. */
+internal fun domainsAfter(now: List<Domain>, chosen: Set<Domain>, most: Int): List<Domain> {
+    val kept = now.filter { it in chosen }
+    val added = (chosen - now.toSet()).toList()
+    return when {
+        added.isEmpty() -> kept.ifEmpty { now }
+        kept.size + added.size <= most -> kept + added
+        else -> kept.take(most - 1) + added.last()
     }
 }
-
-private const val OFF_ALPHA = 0.3f
 
 /** The types that can be a champion's signature card. */
 private val SIGNATURE_TYPES = setOf(CardType.UNIT, CardType.SPELL, CardType.GEAR)

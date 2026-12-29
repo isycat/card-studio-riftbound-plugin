@@ -19,16 +19,19 @@ fun CardEditorScreen(session: EditorSession, modifier: Modifier = Modifier) {
     LaunchedEffect(session) { session.scenes.follow({ editor.card }, { session.art.version }) }
     val card = editor.card
     val words = rememberPart(card.words())
+    // The numbers on the card are in the Card panel only: a step of dragging one composes no other.
+    val rest = rememberPart(words.copy(energy = "", might = "", power = 0))
+    val other = rememberPart(card.copy(energy = "", might = "", power = 0))
     val prints = remember(card.design, card.info.rarity) { session.renderer.prints(card) }
     val pictures = remember(session) { ArtPanels(session) }
     CardEditorScreen(
         session,
         remember(session) { cardView(session) },
-        listOf(PanelSpec(Sections.DESIGN, "Design") { DesignSection(session, words) }) + pictures.of(card) +
+        listOf(PanelSpec(Sections.DESIGN, "Design") { DesignSection(session, rest) }) + pictures.of(card) +
             listOf(
                 PanelSpec(Sections.CARD, "Card") { CardSection(session, words, prints) },
-                PanelSpec(Sections.INFO, "Set and bottom line") { InfoSection(session, words) },
-                PanelSpec(Sections.MISC, "Misc") { MiscSection(session, card, prints) },
+                PanelSpec(Sections.INFO, "Set and bottom line") { InfoSection(session, rest) },
+                PanelSpec(Sections.MISC, "Misc") { MiscSection(session, other, prints) },
             ),
         modifier,
         notice = { FramesNotice(session.actions, session.scenes.scene?.frame ?: CardFrame.Own, it) },

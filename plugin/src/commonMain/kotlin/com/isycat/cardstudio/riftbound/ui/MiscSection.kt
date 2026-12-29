@@ -83,7 +83,7 @@ private fun FrameGroup(session: EditorSession, card: RbCard, prints: Set<String>
         SettingRow("Text shade") {
             ColorField(misc.backdrop, { v ->
                 session.misc("backdrop") { it.copy(backdrop = v) }
-            }, Modifier.weight(1f).selectsPart("backdrop"), emptyLabel = "The design's own")
+            }, Modifier.weight(1f).selectsPart("backdrop"))
         }
     }
     if (Prints.TRASH in prints) {

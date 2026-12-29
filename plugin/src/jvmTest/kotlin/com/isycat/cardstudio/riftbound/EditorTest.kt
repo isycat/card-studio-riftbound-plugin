@@ -130,7 +130,7 @@ class EditorTest {
 
     @Test
     fun `misc unfolds`() = TestCards.unit.copy(misc = Misc(rulesSizeOffset = 4.0)).inEditor(height = 2200) {
-        onNodeWithContentDescription("Open").performClick()
+        onNodeWithContentDescription("Misc").performClick()
         screenshot("misc")
         onNodeWithText("Reset all overrides").performClick()
         assertEquals(Misc(), it.editor.card.misc)

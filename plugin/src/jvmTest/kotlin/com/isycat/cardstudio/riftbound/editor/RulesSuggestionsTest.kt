@@ -1,14 +1,15 @@
 package com.isycat.cardstudio.riftbound.editor
 
+import com.isycat.cardstudio.kit.testing.putInto
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class RulesSuggestionsTest {
-    private fun offered(text: String, caret: Int = text.length) = RulesSuggestions.at(text, caret).map { it.text }
+    private fun offered(text: String, caret: Int = text.length) = RulesSuggestions.at(text, caret).map { it.offer.text }
 
     private fun accepted(text: String, pick: String, caret: Int = text.length): String =
-        RulesSuggestions.at(text, caret).first { it.text == pick }.applyTo(text).first
+        RulesSuggestions.at(text, caret).first { it.offer.text == pick }.putInto(text)
 
     @Test
     fun `a token being typed is offered the keywords and symbols that start that way`() {

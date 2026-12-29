@@ -1,14 +1,15 @@
 package com.isycat.cardstudio.riftbound.editor
 
-import com.isycat.cardstudio.kit.ui.Suggestion
 import com.isycat.cardstudio.riftbound.model.Tags
+import com.isycat.compose.ditto.CaretOffer
+import com.isycat.compose.ditto.Suggestion
 
 /**
  * The tags field's words: tags are written with commas between them (`Ahri, Ionia`), and the one being typed is offered
- * the tags printed cards use that start the same way, each with a comma after it, ready for the next.
+ * the tags printed cards use that start the same way, each put in with a comma after it, ready for the next.
  */
 object TagSuggestions {
-    fun at(text: String, caret: Int): List<Suggestion> {
+    fun at(text: String, caret: Int): List<CaretOffer> {
         val start = text.lastIndexOf(',', caret - 1) + 1
         val typed = text.substring(start, caret)
         val word = typed.trimStart()
@@ -21,7 +22,7 @@ object TagSuggestions {
         return Tags.KNOWN
             .filter { it.lowercase().startsWith(word.lowercase()) && it.lowercase() != word.lowercase() && it.lowercase() !in others }
             .take(MAX_OFFERED)
-            .map { Suggestion("$it,", replaces, if (it in Tags.REGIONS) "Region" else null) }
+            .map { CaretOffer(Suggestion(it, if (it in Tags.REGIONS) "Region" else ""), replaces, "$it, ") }
     }
 
     /** The tags in [text], written with commas between them. */

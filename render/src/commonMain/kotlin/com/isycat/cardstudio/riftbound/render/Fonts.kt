@@ -176,8 +176,17 @@ internal class TextRun(val text: String, val font: Font, val spacing: Float = 0f
     }
 
     // [text] in [font] with its pairs kerned, as typesetting kerns them; null when it can't be shaped in one run.
-    private fun shaped(font: Font, text: String): Segment? {
-        val blob = locked(SHAPER) { SHAPER.shape(text, font, Float.MAX_VALUE) } ?: return null
+    private fun shaped(font: Font, text: String): Segment? = locked(SHAPER) {
+        val key = Shape(text, font.typeface?.uniqueId ?: 0, font.size, font.skewX, font.isEmboldened)
+        SHAPES.getOrPut(key) {
+            if (SHAPES.size >= MOST_SHAPES) SHAPES.clear()
+            Shaped(shape(font, text))
+        }.segment
+    }
+
+    private fun shape(font: Font, text: String): Segment? {
+        shapes++
+        val blob = SHAPER.shape(text, font, Float.MAX_VALUE) ?: return null
         val glyphs = blob.glyphs
         val positions = blob.positions
         if (glyphs.isEmpty() || positions.size != glyphs.size * 2) return null
@@ -186,8 +195,21 @@ internal class TextRun(val text: String, val font: Font, val spacing: Float = 0f
         return Segment(font, glyphs, advances)
     }
 
-    private companion object {
-        const val MISSING: Short = 0
-        val SHAPER: Shaper by lazy { Shaper.makeShapeDontWrapOrReorder() }
+    /** What [text]'s glyphs and their places depend on. */
+    private data class Shape(val text: String, val face: Int, val size: Float, val skew: Float, val bold: Boolean)
+
+    private class Shaped(val segment: Segment?)
+
+    internal companion object {
+        private const val MISSING: Short = 0
+        private const val MOST_SHAPES = 4000
+        private val SHAPER: Shaper by lazy { Shaper.makeShapeDontWrapOrReorder() }
+
+        /** The texts shaped so far: that takes most of a card's layout, and an edit changes few of them. */
+        private val SHAPES = HashMap<Shape, Shaped>()
+
+        /** How often a text was shaped. */
+        var shapes = 0
+            private set
     }
 }

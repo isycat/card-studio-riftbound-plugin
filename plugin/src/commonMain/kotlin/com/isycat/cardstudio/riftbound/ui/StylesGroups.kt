@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.isycat.cardstudio.kit.ui.ChangedDot
 import com.isycat.cardstudio.kit.ui.ColorField
 import com.isycat.cardstudio.kit.ui.DesignOnOff
 import com.isycat.cardstudio.kit.ui.GroupTitle
@@ -28,7 +27,7 @@ import com.isycat.cardstudio.riftbound.plugin.EditorSession
 
 /**
  * Text colours and shadows over the design's: a part is picked (every text, or one part of the card), then its colour
- * and shadow set. Parts already changed are marked with a dot.
+ * and shadow set. Parts already changed say so in the list.
  */
 @Composable
 internal fun TextStylesGroup(session: EditorSession, card: RbCard) {
@@ -38,7 +37,7 @@ internal fun TextStylesGroup(session: EditorSession, card: RbCard) {
     val options = listOf(TextStyles.ALL to "Every text") + TextStyles.PARTS.toList()
     SettingRow("Text") {
         Picker(
-            options = options.map { (key, label) -> PickOption(key, label, icon = if (styles[key] == null) null else ({ ChangedDot() })) },
+            options = options.map { (key, label) -> PickOption(key, label, detail = if (styles[key] == null) null else "changed") },
             selected = part,
             onSelect = { part = it },
             modifier = Modifier.weight(1f),
@@ -61,7 +60,7 @@ internal fun TextStylesGroup(session: EditorSession, card: RbCard) {
         SettingRow("") {
             ColorField(style.shadowColor, { v ->
                 change("shadow-color") { it.copy(shadowColor = v) }
-            }, Modifier.weight(1f), emptyLabel = "The design's shadow colour")
+            }, Modifier.weight(1f))
         }
     }
     if (!style.isEmpty) {
@@ -80,21 +79,27 @@ internal fun PrintLayersGroup(session: EditorSession, card: RbCard) {
     val elements = CardElement.entries.filter { drawn == null || it in drawn || it.id in card.layers }
     // Black text's default keeps off the white layer, so the scene gives the default.
     val defaults = elements.associate { it.id to (scene?.layerDefaultsOf(it) ?: it.defaultTags) }
-    val rows = elements.map { PrintLayerRow(it.id, it.displayName, card.layers[it.id] ?: defaults.getValue(it.id), it.id in card.layers) }
+    val rows = elements.map {
+        PrintLayerRow(
+            it.id,
+            it.displayName,
+            card.layers[it.id] ?: defaults.getValue(it.id),
+            defaults[it.id].takeIf { _ ->
+                it.id in
+                    card.layers
+            },
+        )
+    }
+    fun set(part: String, tags: List<String>) = session.editor.edit(name = "Change print layers") { c ->
+        c.copy(layers = if (tags == defaults.getValue(part)) c.layers - part else c.layers + (part to tags))
+    }
     PrintLayersGroup(
         rows,
         LAYER_TAGS,
         "White ink goes under the colour, so a part on both stays bright on clear or dark stock. Black text needs none.",
-    ) {
-            row,
-            tag,
-        ->
-        val next = toggled(row.tags, tag, LAYER_TAGS)
-        val default = defaults.getValue(row.part)
-        session.editor.edit(name = "Change print layers") { c ->
-            c.copy(layers = if (next == default) c.layers - row.part else c.layers + (row.part to next))
-        }
-    }
+        onToggle = { row, tag -> set(row.part, toggled(row.tags, tag, LAYER_TAGS)) },
+        onBack = { row -> set(row.part, defaults.getValue(row.part)) },
+    )
 }
 
 internal val LAYER_TAGS = listOf(LayerTags.WHITE, LayerTags.COLOR)
