@@ -40,13 +40,13 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
                 text(label, "subtitle", card.subtitle, symbols = false) { v -> editor.edit("subtitle") { it.copy(subtitle = v) } }
             }
             "energy" ->
-                panel("Energy", SMALL, hint = TYPING) {
+                panel("Energy", SMALL) {
                     PanelField(card.energy, { v ->
                         editor.edit("energy") { it.copy(energy = v.trim().uppercase().take(ENERGY_MAX)) }
                     }, fills(), placeholder = "e.g. 3", onSubmit = onClose)
                 }
             "might" ->
-                panel("Might", SMALL, hint = TYPING) {
+                panel("Might", SMALL) {
                     PanelField(card.might, { v ->
                         editor.edit("might") { it.copy(might = v.trim().removePrefix("+").take(MIGHT_MAX)) }
                     }, fills(), placeholder = "e.g. 4", onSubmit = onClose)
@@ -91,7 +91,7 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
         symbols: Boolean = true,
         placeholder: String? = null,
         onChange: (String) -> Unit,
-    ) = panel(label, if (singleLine) 320.dp else 420.dp) {
+    ) = panel(label, if (singleLine) 320.dp else 420.dp, if (singleLine) OnCardEdit.ENTER_FINISHES else OnCardEdit.ESCAPE_FINISHES) {
         Unlabelled {
             CardText(
                 label,
@@ -115,11 +115,9 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
     }
 }
 
-private fun panel(label: String, width: Dp, hint: String? = LINES, content: @Composable ColumnScope.() -> Unit) =
+private fun panel(label: String, width: Dp, hint: String? = OnCardEdit.ENTER_FINISHES, content: @Composable ColumnScope.() -> Unit) =
     OnCardEdit.Panel(label, hint, width, content)
 
 private fun fills(): Modifier = Modifier.fillMaxWidth()
 
 private val SMALL = 160.dp
-private const val TYPING = "Enter to finish"
-private const val LINES = "Esc to finish"

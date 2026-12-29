@@ -33,6 +33,24 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class EditorTest {
     @Test
+    fun `Tab hides the panels after a click on the card, and F6 goes round them`() = TestCards.unit.inEditor { checkPanelKeys() }
+
+    @Test
+    fun `a double click on a printed field gives its editor the keyboard`() = TestCards.unit.inEditor { checkDoubleClick("name") }
+
+    @Test
+    fun `no field is too narrow for its value in the narrowest columns`() = TestCards.unit.inEditor(height = 2400) {
+        assertEquals(emptyList(), crampedFields())
+        screenshot("narrowest-panels")
+    }
+
+    @Test
+    fun `the symbols open beside their panel`() = TestCards.unit.inEditor {
+        checkSymbolPicker("Symbols and keywords")
+        screenshot("symbols")
+    }
+
+    @Test
     fun `a card is shown as it's printed, and typing in a panel changes it`() = TestCards.unit.withArt().inEditor { session ->
         assertEquals(CardFrame.Own, drawn().frame)
         screenshot("unit")
@@ -52,7 +70,7 @@ class EditorTest {
 
     @Test
     fun `a click on a printed field edits it there`() = TestCards.unit.inEditor { session ->
-        opensEach(session, "name", "subtitle", "energy", "power", "type", "domains", "tags", "might", "rules", "flavor", "info", "rarity")
+        opensEach("name", "subtitle", "energy", "power", "type", "domains", "tags", "might", "rules", "flavor", "info", "rarity")
         clickOnCard("rules")
         screenshot("on-card-rules")
     }
@@ -63,7 +81,7 @@ class EditorTest {
             name = "", subtitle = "", energy = "", power = 0, might = "", tags = emptyList(), rules = "", flavor = "",
             info = TestCards.unit.info.copy(set = "", number = "", language = "", artist = "", copyright = ""),
         )
-        empty.inEditor { opensEach(it, "name", "subtitle", "energy", "power", "might", "tags", "rules", "flavor", "info") }
+        empty.inEditor { opensEach("name", "subtitle", "energy", "power", "might", "tags", "rules", "flavor", "info") }
     }
 
     @Test
@@ -108,13 +126,13 @@ class EditorTest {
     @Test
     fun `equipment, legends and battlefields are edited where they're printed`() {
         TestCards.equipment.copy(equipment = "").inEditor {
-            opensEach(it, "equipment")
+            opensEach("equipment")
             screenshot("equipment")
         }
         // A legend's title is in the type row, not a tag.
-        TestCards.legend.copy(subtitle = "").inEditor { opensEach(it, "subtitle") }
+        TestCards.legend.copy(subtitle = "").inEditor { opensEach("subtitle") }
         TestCards.battlefield.inEditor {
-            opensEach(it, "name", "rules")
+            opensEach("name", "rules")
             screenshot("battlefield")
         }
     }
@@ -129,7 +147,7 @@ class EditorTest {
     }
 
     @Test
-    fun `misc unfolds`() = TestCards.unit.copy(misc = Misc(rulesSizeOffset = 4.0)).inEditor(height = 2200) {
+    fun `misc unfolds`() = TestCards.unit.copy(misc = Misc(rulesSizeOffset = 4.0)).inEditor(height = 2300) {
         onNodeWithContentDescription("Misc").performClick()
         screenshot("misc")
         onNodeWithText("Reset all overrides").performClick()
@@ -138,12 +156,5 @@ class EditorTest {
 
     private companion object {
         const val WINDOW = 1440f
-    }
-
-    private fun EditorWindow<*, *>.opensEach(session: EditorSession, vararg fields: String) = fields.forEach {
-        clickOnCard(it)
-        assertEquals(it, session.editor.onCard.field, "the field a click on $it opened")
-        session.editor.onCard.close()
-        waitForIdle()
     }
 }

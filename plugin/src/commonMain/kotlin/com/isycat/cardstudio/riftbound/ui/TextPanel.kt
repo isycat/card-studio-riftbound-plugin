@@ -141,9 +141,8 @@ internal fun InfoSection(session: EditorSession, card: RbCard) {
         PanelField(info.number, { v ->
             info("number") { it.copy(number = v) }
         }, Modifier.weight(1f).selectsPart("info:set"), placeholder = "e.g. 038/167")
-        Spacer(Modifier.width(12.dp))
-        FieldNote("Language")
-        Spacer(Modifier.width(8.dp))
+    }
+    SettingRow("Language") {
         PanelField(info.language, { v ->
             info("language") { it.copy(language = v.trim().uppercase().take(LANGUAGE_MAX)) }
         }, Modifier.width(LANGUAGE_WIDTH).selectsPart("info:set"), placeholder = "None")
