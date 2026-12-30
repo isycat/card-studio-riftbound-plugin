@@ -68,10 +68,10 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
             "flavor" -> text("Flavour", "flavor", card.flavor, singleLine = false, symbols = false) { v ->
                 editor.edit("flavor") { it.copy(flavor = v) }
             }
-            "power" -> panel("Power", 380.dp, hint = null) { Unlabelled { PowerRow(session, card) } }
-            "type" -> panel("Type", 320.dp, hint = null) { Unlabelled { TypeRow(session, design) } }
+            "power" -> panel("Power", 380.dp, finishedBy = null) { Unlabelled { PowerRow(session, card) } }
+            "type" -> panel("Type", 320.dp, finishedBy = null) { Unlabelled { TypeRow(session, design) } }
             "domains" ->
-                panel("Domains", 320.dp, hint = null) {
+                panel("Domains", 320.dp, finishedBy = null) {
                     Unlabelled {
                         DomainsRow(session, design) { v -> editor.edit("design:domains") { it.copy(design = it.design.copy(domains = v)) } }
                     }
@@ -123,8 +123,8 @@ internal class CardFieldEdits(private val session: EditorSession) : OnCardFields
     }
 }
 
-private fun panel(label: String, width: Dp, hint: String? = OnCardEdit.ENTER_FINISHES, content: @Composable ColumnScope.() -> Unit) =
-    OnCardEdit.Panel(label, hint, width, content)
+private fun panel(label: String, width: Dp, finishedBy: String? = OnCardEdit.ENTER_FINISHES, content: @Composable ColumnScope.() -> Unit) =
+    OnCardEdit.Panel(label, finishedBy, width, content)
 
 private fun fills(): Modifier = Modifier.fillMaxWidth()
 
